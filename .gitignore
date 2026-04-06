@@ -1,0 +1,54 @@
+# Secrets - NEVER commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credential*
+*token*
+*password*
+*private*key*
+
+# Data files - store in Google Drive instead
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.parquet
+*.sqlite
+*.db
+data/
+exports/
+reports/
+output/
+downloads/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and runtime
+logs/
+*.log
+pipeline_status.json

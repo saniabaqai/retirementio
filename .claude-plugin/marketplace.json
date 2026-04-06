@@ -1,0 +1,35 @@
+{
+  "name": "io-claude-base",
+  "version": "1.0.0",
+  "description": "Claude Code skills and governance for the I/O team at Gusto",
+  "owner": {
+    "name": "I/O"
+  },
+  "plugins": [
+    {
+      "name": "io-data-governance",
+      "source": "./skills/io-data-governance",
+      "description": "Data governance for Claude Code — enforces secrets in .env, data in Google Drive, code in GitHub. Includes project setup wizard and real-time git commit scanning."
+    },
+    {
+      "name": "gusto-formatter",
+      "source": "./skills/gusto-formatter",
+      "description": "Gusto brand standards for any output — slides, charts, tables, dashboards, reports. Covers colors, fonts, number formatting, and code cookbooks."
+    },
+    {
+      "name": "token-optimizer",
+      "source": "./skills/token-optimizer",
+      "description": "Audit and optimize Claude Code projects for token efficiency and API cost reduction."
+    },
+    {
+      "name": "quick-connect",
+      "source": "./skills/quick-connect",
+      "description": "Schedule meetings by checking attendee calendars and posting availability to Slack."
+    },
+    {
+      "name": "switchboard-hosting",
+      "source": "./skills/switchboard-hosting",
+      "description": "Build and host apps on Gusto's Switchboard platform — project conventions and deployment guide."
+    }
+  ]
+}
