@@ -1,0 +1,5 @@
+{
+  "name": "daily-briefing",
+  "version": "1.0.0",
+  "description": "Morning briefing that pulls from Calendar, Gmail, Slack, Notion, and Granola meeting notes — compiles today's schedule, priorities, action items, channel highlights, and drafts responses for messages needing replies."
+}
