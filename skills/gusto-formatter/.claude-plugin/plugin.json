@@ -1,0 +1,5 @@
+{
+  "name": "gusto-formatter",
+  "version": "1.0.0",
+  "description": "Gusto brand standards for any output — slides, charts, tables, dashboards, reports. Covers colors, fonts, number formatting, and code cookbooks for Google Slides API, PptxGenJS, python-pptx, and Chart.js."
+}
