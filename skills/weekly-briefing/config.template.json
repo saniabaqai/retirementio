@@ -1,0 +1,39 @@
+{
+  "slack_channels": [
+    "#hog-io",
+    "#your-team-channel",
+    "#cross-functional-channel"
+  ],
+  "notion_databases": [
+    "Projects & Initiatives",
+    "OKRs"
+  ],
+  "calendar_id": "primary",
+  "lookback_days": 7,
+  "lookahead_days": 5,
+  "include_email": true,
+  "email_labels": ["STARRED", "IMPORTANT"],
+  "output_format": "markdown",
+  "decision_stale_hours": 48,
+  "thread_reply_threshold": 10,
+  "audiences": {
+    "default": {
+      "include_calendar_details": true,
+      "include_email": true,
+      "include_action_items": true,
+      "summary_length": "full"
+    },
+    "team": {
+      "include_calendar_details": false,
+      "include_email": false,
+      "include_action_items": true,
+      "summary_length": "full"
+    },
+    "leadership": {
+      "include_calendar_details": false,
+      "include_email": false,
+      "include_action_items": false,
+      "summary_length": "brief"
+    }
+  }
+}
