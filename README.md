@@ -8,6 +8,8 @@ Claude Code skills and governance for the I/O team at Gusto.
 
 See [QUICKSTART.md](QUICKSTART.md) for the 5-minute setup guide.
 
+For a more detailed walkthrough, see [SETUP-GUIDE.md](SETUP-GUIDE.md).
+
 ## The Three-Bucket Rule
 
 | What | Where | Why |
@@ -31,15 +33,14 @@ GitHub's permissions model is built for code — everyone with repo access sees 
 ## Documentation
 
 - [QUICKSTART.md](QUICKSTART.md) — 5-minute setup
+- [SETUP-GUIDE.md](SETUP-GUIDE.md) — Detailed step-by-step walkthrough
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Common errors and fixes
 - [GLOSSARY.md](GLOSSARY.md) — Terms explained for non-engineers
-- [VIDEO-WALKTHROUGH.md](VIDEO-WALKTHROUGH.md) — Video guide
 - [DATA-STORAGE.md](DATA-STORAGE.md) — Google Drive folder link
 
 ## Getting Help
 
 - Slack: `#io-claude-help`
-- Office hours: [Calendar link TBD]
 
 ## Validation
 
