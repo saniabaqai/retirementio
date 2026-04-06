@@ -1,0 +1,10 @@
+{
+  "name": "quick-connect",
+  "description": "Schedule meetings by checking attendee calendars and posting availability to Slack. Works with vendors, colleagues, or solo scheduling.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Devesh Verma",
+    "email": "devesh.verma@gusto.com"
+  },
+  "keywords": ["slack", "calendar", "scheduling", "meetings", "gcal"]
+}
