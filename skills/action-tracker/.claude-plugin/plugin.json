@@ -1,0 +1,5 @@
+{
+  "name": "action-tracker",
+  "version": "1.0.0",
+  "description": "Aggregates all your open action items from Notion, Granola meeting notes, Slack threads, and email into one prioritized list — with the ability to mark items complete across sources."
+}
