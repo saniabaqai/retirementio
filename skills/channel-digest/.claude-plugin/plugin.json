@@ -1,0 +1,5 @@
+{
+  "name": "channel-digest",
+  "version": "1.0.0",
+  "description": "Summarizes Slack channel activity over a time period — key decisions, announcements, action items, and threads needing your attention. Handles single channels or multi-channel digests."
+}
