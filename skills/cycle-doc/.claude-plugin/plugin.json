@@ -1,0 +1,5 @@
+{
+  "name": "cycle-doc",
+  "version": "1.0.0",
+  "description": "Creates a GTM Cycle Lookback / Plan document by pulling real data from metrics docs, Notion pages, and Slack channels — then duplicating a Notion template and pre-filling it with a synthesized first draft."
+}
