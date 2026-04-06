@@ -1,0 +1,5 @@
+{
+  "name": "meeting-prep",
+  "version": "1.0.0",
+  "description": "Prepares you for any meeting by pulling context from past meetings, Slack threads, shared docs, and attendee backgrounds — then generates a prep brief with talking points and open items."
+}
