@@ -1,0 +1,5 @@
+{
+  "name": "io-data-governance",
+  "version": "1.0.0",
+  "description": "I/O data governance for Claude Code — enforces secrets in .env, data in Google Drive, code in GitHub. Includes project setup wizard and real-time git commit scanning."
+}

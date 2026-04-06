@@ -1,0 +1,16 @@
+{
+  "description": "I/O data governance — blocks secrets and warns on data files during git operations",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PLUGIN_ROOT/hooks/pre-git-guard.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
