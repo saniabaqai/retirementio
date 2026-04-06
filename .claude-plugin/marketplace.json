@@ -30,6 +30,31 @@
       "name": "switchboard-hosting",
       "source": "./skills/switchboard-hosting",
       "description": "Build and host apps on Gusto's Switchboard platform — project conventions and deployment guide."
+    },
+    {
+      "name": "daily-briefing",
+      "source": "./skills/daily-briefing",
+      "description": "Morning briefing pulling from Calendar, Gmail, Slack, Notion, and Granola — compiles today's schedule, priorities, action items, channel highlights, and drafts responses."
+    },
+    {
+      "name": "meeting-prep",
+      "source": "./skills/meeting-prep",
+      "description": "Prepares context for any meeting — past meeting notes, Slack threads, shared docs, attendee backgrounds, and generates talking points."
+    },
+    {
+      "name": "action-tracker",
+      "source": "./skills/action-tracker",
+      "description": "Aggregates open action items from Notion, Granola, Slack, and email into one prioritized list with completion tracking."
+    },
+    {
+      "name": "channel-digest",
+      "source": "./skills/channel-digest",
+      "description": "Summarizes Slack channel activity — key decisions, announcements, action items, hot threads, and your mentions."
+    },
+    {
+      "name": "cycle-doc",
+      "source": "./skills/cycle-doc",
+      "description": "Creates GTM cycle lookback/plan documents by pulling from metrics docs, Notion, and Slack — then pre-filling a Notion template."
     }
   ]
 }
