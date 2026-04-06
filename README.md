@@ -22,13 +22,30 @@ GitHub's permissions model is built for code — everyone with repo access sees 
 
 ## Included Skills
 
-| Skill | What it does |
-|-------|-------------|
-| `io-data-governance` | Blocks secrets, warns on data files, enforces three-bucket rule |
-| `gusto-formatter` | Gusto brand colors, fonts, slide/chart standards |
-| `token-optimizer` | Audit projects for token waste and cost savings |
-| `quick-connect` | Schedule meetings by checking calendars + posting to Slack |
-| `switchboard-hosting` | Deploy apps on Gusto's Switchboard platform |
+### Daily Productivity
+
+| Skill | What it does | Trigger |
+|-------|-------------|---------|
+| `daily-briefing` | Morning roundup: calendar, email, Slack, tasks, meeting notes | "brief me", "catch me up" |
+| `meeting-prep` | Context and talking points for any meeting | "prep me for [meeting]" |
+| `action-tracker` | Unified view of everything you owe people | "my action items", "what's outstanding" |
+| `channel-digest` | Summarize Slack channel activity | "catch me up on #channel" |
+
+### Planning & Documents
+
+| Skill | What it does | Trigger |
+|-------|-------------|---------|
+| `cycle-doc` | Create GTM cycle lookback/plan documents | "create cycle doc" |
+| `gusto-formatter` | Gusto brand standards for slides, charts, dashboards | Auto-triggers on visual output |
+
+### Infrastructure & Governance
+
+| Skill | What it does | Trigger |
+|-------|-------------|---------|
+| `io-data-governance` | Blocks secrets, routes data to G Drive | Auto-enforced on git operations |
+| `token-optimizer` | Audit projects for token waste and cost | "audit tokens", "reduce costs" |
+| `quick-connect` | Schedule meetings via calendar + Slack | "schedule meeting with..." |
+| `switchboard-hosting` | Deploy apps on Switchboard | "host on Switchboard" |
 
 ## Documentation
 
@@ -37,6 +54,17 @@ GitHub's permissions model is built for code — everyone with repo access sees 
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Common errors and fixes
 - [GLOSSARY.md](GLOSSARY.md) — Terms explained for non-engineers
 - [DATA-STORAGE.md](DATA-STORAGE.md) — Google Drive folder link
+
+## First-Time Configuration
+
+Some skills need personalization before first use:
+
+| Skill | Config needed |
+|-------|---------------|
+| `daily-briefing` | Slack channels, Notion databases |
+| `cycle-doc` | Notion template, metrics doc, Slack channels |
+
+See each skill's `references/config-template.md` for setup instructions.
 
 ## Getting Help
 
