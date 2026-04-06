@@ -6,6 +6,8 @@ Build something that solves a real problem you face. These prompts map to our te
 
 **Self-starters:** Arrived with your own idea? Go for it — just be ready to demo it, name the problem it solves, and show which connectors you wired up.
 
+> **Start here:** See [`skills/weekly-briefing/`](skills/weekly-briefing/SKILL.md) for a fully worked example of Prompt 1 (Lanes B+D). It shows the structure, config pattern, output format, and audience variants.
+
 ---
 
 ## Prompt 1: The Recurring Rhythm Automator
@@ -90,9 +92,32 @@ When you present, be ready to show:
 
 ## Getting Started
 
-1. Review existing skills in `skills/` for patterns and structure
-2. Pick your lane and identify your connectors
-3. Start with a minimal version that works, then iterate
-4. Commit to this repo so others can learn from (and use) your skill
+1. **Study the example:** Read [`skills/weekly-briefing/SKILL.md`](skills/weekly-briefing/SKILL.md) to see a complete skill
+2. **Review other skills** in `skills/` for additional patterns
+3. **Pick your lane** and identify your connectors
+4. **Start minimal** — get one connector working, then add the second
+5. **Commit early** so others can learn from (and build on) your work
 
-**Available connectors:** Slack, Gmail, Google Calendar, Google Drive, Google Docs, Google Sheets, Google Slides, Notion, Jira, Confluence, Granola, GitHub
+### Skill Structure
+
+```
+skills/your-skill-name/
+├── SKILL.md              # What it does, how to invoke, configuration
+├── config.template.json  # Template for personal config (gitignored when filled)
+└── templates/            # Optional: output templates for different audiences
+```
+
+### Available Connectors
+
+| Connector | Good For |
+|-----------|----------|
+| **Slack** | Channel digests, thread monitoring, DM summaries |
+| **Gmail** | Email triage, response drafting, thread summaries |
+| **Google Calendar** | Meeting prep, schedule analysis, conflict detection |
+| **Google Drive/Docs** | Doc assembly, template population, content aggregation |
+| **Google Sheets** | Data pulls, metrics assembly, tracker updates |
+| **Notion** | Project status, OKR tracking, database queries |
+| **Jira** | Sprint status, ticket summaries, blocker detection |
+| **Confluence** | Doc search, page creation, knowledge base queries |
+| **Granola** | Meeting transcripts, action item extraction |
+| **GitHub** | PR summaries, issue triage, repo activity |
