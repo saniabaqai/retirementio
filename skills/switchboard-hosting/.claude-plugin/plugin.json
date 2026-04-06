@@ -1,0 +1,8 @@
+{
+  "name": "switchboard-hosting",
+  "version": "1.0.0",
+  "description": "Build and host apps on Gusto's Switchboard platform — project conventions and step-by-step deployment guide",
+  "author": {
+    "name": "Adin Turetsky"
+  }
+}
