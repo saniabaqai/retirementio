@@ -1,0 +1,5 @@
+{
+  "name": "token-optimizer",
+  "version": "1.0.0",
+  "description": "Audit and optimize Claude Code projects for token efficiency and API cost reduction."
+}
