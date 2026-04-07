@@ -55,6 +55,11 @@
       "name": "cycle-doc",
       "source": "./skills/cycle-doc",
       "description": "Creates GTM cycle lookback/plan documents by pulling from metrics docs, Notion, and Slack — then pre-filling a Notion template."
+    },
+    {
+      "name": "interview-debrief",
+      "source": "./skills/interview-debrief",
+      "description": "Converts raw interview notes into a structured, Greenhouse-ready scorecard anchored to role criteria from the SPOT doc — reduces bias and makes debriefs consistent across candidates."
     }
   ]
 }

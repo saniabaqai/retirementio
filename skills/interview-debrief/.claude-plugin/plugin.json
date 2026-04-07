@@ -1,0 +1,9 @@
+{
+  "name": "interview-debrief",
+  "version": "1.0.0",
+  "description": "Converts raw interview notes into a structured, Greenhouse-ready scorecard anchored to role criteria from the SPOT doc — reduces bias and makes debriefs consistent across candidates.",
+  "author": {
+    "name": "Brandon Lassoff",
+    "email": "brandon.lassoff@gusto.com"
+  }
+}
