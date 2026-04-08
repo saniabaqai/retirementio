@@ -96,7 +96,9 @@ Ask the user:
 **6. Notion Setup:**
 
 Option A: I'll create a NEW Notion database for you
-- Tell me the parent page URL or ID where it should live
+- Where should it live?
+  - "personal" or "private" → Creates at workspace level (appears in your Private pages)
+  - Specific page URL → Creates under that page
 
 Option B: Use an EXISTING Notion database
 - Provide the database URL or ID
@@ -104,6 +106,12 @@ Option B: Use an EXISTING Notion database
 
 Which option? (A or B)
 ```
+
+**Handling "personal space" requests:**
+- If user says "personal", "private", "my space", "personal notion", or similar → Create at workspace level with NO parent
+- This places the database in the user's Private pages section
+- Use `mcp__notiongusto__notion-create-database` with `parent` omitted to create at workspace level
+- Do NOT search for a "personal" page — workspace-level is the correct behavior
 
 ### Step 5: Update Trigger
 
