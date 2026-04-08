@@ -1,0 +1,260 @@
+# Dependency Surfacing Skill
+
+## Trigger Phrases
+- "surface dependencies"
+- "find my dependencies"
+- "log dependencies"
+- "check for dependencies"
+- "/dependency-surfacing"
+
+## Overview
+
+This skill is **step 2** in the roadmap refresh workflow. It runs after the **roadmap-transcriber** skill (step 1) has helped a team confirm their initiatives in the Central Roadmap.
+
+**Note: This skill is optional.** If you'd prefer to add your dependencies directly, you can do so manually in the [Dependency Tracker](https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143). Same goes for initiatives — they can be added directly to the [Central Roadmap](https://www.notion.so/2a6a5c2fc24e4e99b37ddf1fb255d4ca). This skill is here to help surface dependencies you might not have thought of and speed up the logging process, but it's not required.
+
+The skill conversationally guides a team through identifying, confirming, and logging their cross-team dependencies to the Notion Dependency Tracker. It combines explicit dependencies found in planning artifacts with potential dependencies surfaced using historical patterns, then helps the user refine and submit them.
+
+## Inputs
+
+### From Prior Step (roadmap-transcriber)
+- **Confirmed initiatives**: Notion page references to the Central Roadmap database (`collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`)
+- **Original planning docs**: The source artifacts the user uploaded (Google Docs, Slides, Notion pages)
+
+### Reference Data (loaded automatically)
+- `projects/roadmap-refresh/data/dependency-intelligence.json` — historical patterns, team capacity signals, and decline risk indicators
+- `projects/roadmap-refresh/data/domain-ownership.json` — org hierarchy, team structure, product surfaces, contacts
+- `projects/roadmap-refresh/data/team-registry.json` — team metadata
+
+### Target Database
+- **Dependency Tracker**: `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
+
+## Process
+
+### Step 1: Scan for Explicit Dependencies
+
+Read the original planning documents and confirmed initiative details to find any explicitly mentioned dependencies. Look for:
+- Direct team name mentions in dependency context (e.g., "depends on Risk team", "need support from Payments")
+- Phrases like "dependency", "blocked by", "need from", "requires support from", "partner with"
+- Section headers like "Dependencies", "Cross-team needs", "Platform asks"
+- The "Teams involved" or "Partners" fields from initiative descriptions
+
+Compile a list of any dependencies found, noting:
+- Which initiative they relate to
+- Which team is mentioned as the dependency
+- Any description of the ask
+
+### Step 2: Ask About Known Dependencies
+
+Present findings and ask one conversational question:
+
+**If explicit dependencies were found:**
+> "We found [N] dependencies mentioned in your planning docs:
+> - [Initiative X] → [Team Y]: [brief description]
+> - [Initiative A] → [Team B]: [brief description]
+>
+> Before we surface potential ones, is there anything else we should check — Slack channels, docs, or dependencies you already know about?"
+
+**If no explicit dependencies were found:**
+> "We didn't find any dependencies explicitly called out in your planning docs. Before we surface potential ones, is there anything we should check — Slack channels, docs, or dependencies you already know about? Totally fine if not — we'll surface potential ones next."
+
+**If the user points to additional sources:**
+- Fetch the source using the appropriate MCP tool:
+  - Slack channels: `mcp__slackgustoofficialmcp__slack_read_channel` or `mcp__slackgustoofficialmcp__slack_search_public_and_private`
+  - Google Docs: `mcp__gdocsgusto__fetch`
+  - Google Sheets: `mcp__gsheetsgusto__fetch`
+  - Notion pages: `mcp__notiongusto__notion-fetch`
+- Scan the content for dependency-related mentions
+- Add any findings to the explicit dependencies list
+
+### Step 3: Surface Potential Dependencies
+
+Using the confirmed initiatives, apply the following detection layers from `dependency-intelligence.json`:
+
+#### Layer 1: Domain Trigger Keywords
+For each initiative description, scan for keywords from `domain_triggers`. When keywords match a receiving team:
+- Check if the requesting team is different from the matched receiving team
+- Check if the requesting team owns that domain (if so, it's not a dependency)
+- Score based on number of keyword matches
+- Note any capacity warnings from `domain_triggers[team].note`
+
+#### Layer 2: Historical Team Pairings
+For each initiative's driver team, look up known pairings in `team_pairings`:
+- Check if the initiative description aligns with the `typical_ask` for that pairing
+- Weight by `frequency` (high > medium > low) and `fy26_count` where available
+- Pairings with `fy26_count` > 5 are strongly validated by historical data
+
+#### Layer 3: Dependency Shape Matching
+Classify each initiative against `dependency_shapes`:
+- Match initiative language against shape descriptions and examples
+- Use the shape's `typical_type` and `typical_effort` as suggestions
+- Note `fy26_prevalence` — shapes that were very common historically are more likely to be real
+
+#### Layer 4: Capacity and Risk Assessment
+For each potential dependency, check `team_capacity` and `decline_risk_indicators`:
+- Look up the receiving team's `commit_rate` and `capacity_risk` level
+- Check if the ask matches any `decline_risk_indicators` patterns
+- Use this to inform how you present the dependency to the user (see presentation guidance below)
+
+#### Confidence Scoring
+Apply `confidence_signals` to each potential dependency:
+- Start at medium confidence
+- Boost for each high_confidence signal that matches
+- Reduce for each low_confidence signal that matches
+- Filter out any matches that hit `anti_patterns`
+
+**Only surface dependencies at medium confidence or above.**
+
+#### Present All Dependencies & Ask for Exceptions
+
+Combine explicit dependencies (from Step 1 + Step 2) with intelligence-detected dependencies (from detection layers above) into a single unified table grouped by source. The default is that **all surfaced dependencies will be logged** — the user only needs to flag what's wrong.
+
+Present like this:
+
+> "Here are the **[N] dependencies** I found for [Team Name] Q4:
+>
+> **From your planning doc ([X] found)**
+>
+> | # | Dependency On | Initiative | Type | Notes |
+> |---|---|---|---|---|
+> | 1 | [Team] | [Initiative] | Build | [brief context] |
+> | 2 | [Team] | [Initiative] | Partner | [brief context] |
+>
+> **From Slack / additional sources ([Y] found)**
+>
+> | # | Dependency On | Initiative | Type | Notes |
+> |---|---|---|---|---|
+> | 3 | [Team] | [Initiative] | Build | [source context] |
+>
+> **Potential dependencies from historical patterns ([Z] found)**
+>
+> | # | Dependency On | Initiative | Confidence | Notes |
+> |---|---|---|---|---|
+> | 4 | [Team] | [Initiative] | Medium-High | [why flagged + capacity warning if relevant] |
+>
+> **Risk warnings:**
+> - [Team]: [risk context, e.g., "50% commit rate — engage early"]
+> - [Team]: [risk context, e.g., "Play Store blocker by 5/31"]
+>
+> **I'll log all of these to the Dependency Tracker unless you tell me otherwise.** Just let me know:
+> - Any to **remove** (not actually a dependency)
+> - Any to **modify** (wrong team, wrong description, etc.)
+> - Any **missing** that I didn't catch
+>
+> Otherwise we'll move on to collecting details for each one."
+
+This "assume correct, flag exceptions" approach minimizes friction. Most surfaced dependencies are accurate, so teams only need to speak up about what's wrong rather than confirming each one individually.
+
+**Capacity warnings** — when a dependency targets a capacity-constrained team, include a brief note in the table or risk warnings section:
+
+> _Heads up: Reporting Platform is historically capacity-constrained (~25% commit rate in FY26). We'd recommend engaging early and keeping the initial ask small._
+
+**Decline risk warnings** — when an ask matches a decline risk pattern:
+
+> _Note: AI/Gus recipe asks to app teams were frequently declined in FY26. Consider framing this as a Consult rather than a Build, or routing through Core Experiences._
+
+Present these as helpful context, not discouragement. The goal is to help teams set realistic expectations and engage the right way.
+
+Let the user respond naturally. They can:
+- Remove dependencies ("remove #4, we handle that internally")
+- Modify details ("actually #3 is more of a Consult")
+- Add ones we missed ("we also need Tax for X")
+- Say nothing and proceed ("looks good")
+
+### Step 4: Collect Details for Confirmed Dependencies
+
+For each confirmed dependency (all that weren't removed), collect the required fields for the Dependency Tracker. Pre-populate what you can and ask for the rest conversationally.
+
+**Fields to collect:**
+
+| Field | Pre-populated? | How |
+|---|---|---|
+| **Dependency / Overview of Ask** | No | Ask user: "In one sentence, what do you need from [team]?" |
+| **Related Initiative** | Yes | From the confirmed initiative Notion page URL |
+| **Receiving Team** | Yes | From detection, user confirms |
+| **Dependency Type** | Suggested | From `typical_type` in intelligence data, user confirms |
+| **Impact if Not Delivered** | No | Ask: "If [team] can't deliver this, what's the impact? Low / Delayed / Fully Blocked" |
+| **Delivery Date Needed** | Suggested | From initiative timeline if available, user confirms |
+| **Estimated Effort** | Suggested | From dependency shape `typical_effort` if available, user confirms |
+| **Dependency Status** | Auto | Always "Not Started" |
+| **Detailed Notes** | Optional | Ask: "Any additional context? Links to docs, meeting notes, etc. (optional)" |
+
+**Keep it conversational, not a form.** Group questions naturally:
+
+> "For the [Receiving Team] dependency on [Initiative]:
+> - What's the ask in one sentence?
+> - We're suggesting this is a [Build/Consult/Partner] — does that sound right?
+> - What's the impact if they can't deliver? (Low / Delayed / Fully Blocked)
+> - When do you need this by? [suggested date based on initiative timeline]
+> - Any sense of effort? (Small / Medium / Large / X-Large)
+> - Any additional notes or doc links? (optional)"
+
+If there are multiple dependencies, batch efficiently — don't ask field-by-field for each one.
+
+**For capacity-constrained dependencies**, suggest proactive steps:
+
+> "Since Reporting Platform has limited capacity, you might want to reach out to [DRI from domain-ownership.json] early to discuss scope. Want us to note that in the Detailed Notes?"
+
+### Step 5: Write to Notion
+
+Once the user has confirmed all dependencies and their details:
+
+1. **Show a summary table** before writing:
+   > "Here's what we're about to add to the dependency tracker:
+   >
+   > | Initiative | Receiving Team | Ask | Type | Impact | Date Needed | Effort |
+   > |---|---|---|---|---|---|---|
+   > | [name] | [team] | [ask] | Build | Fully Blocked | 2026-07-01 | Large |
+   > | ... | ... | ... | ... | ... | ... | ... |
+   >
+   > Look good? I'll add these now."
+
+2. **Wait for user confirmation** before writing.
+
+3. **Create entries** in the Dependency Tracker using `mcp__notiongusto__notion-create-pages`:
+   - Database: `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
+   - For each dependency, set:
+     - `Dependency / Overview of Ask`: The concise ask
+     - `Related Initiative`: Link to the initiative page URL in the Central Roadmap
+     - `Receiving Team`: Team name
+     - `Dependency Type`: Build / Consult / Partner
+     - `Impact if Not Delivered`: Low Impact / Deliverable but Delayed / Fully Blocked
+     - `Delivery Date Needed`: Date value
+     - `Estimated Effort`: Small / Medium / Large / X-Large
+     - `Dependency Status`: "Not Started"
+     - `Detailed Notes`: Any additional context provided (if any)
+
+4. **Show confirmation** with links to the created entries:
+   > "Done! Added [N] dependencies to the tracker:
+   > - [Link to entry 1]: [Ask summary]
+   > - [Link to entry 2]: [Ask summary]
+   >
+   > You can view the full tracker here: https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143"
+
+## Tone & Approach
+
+- **Conversational, not bureaucratic**: This should feel like a helpful planning conversation, not a form-filling exercise.
+- **Reassuring**: Teams shouldn't feel bad if they don't have dependencies identified yet — that's what this skill is for.
+- **Opinionated but flexible**: Pre-populate and suggest where possible, but always let the user override.
+- **Efficient**: Don't ask unnecessary questions. If the intelligence data gives us a strong signal, suggest it and move on unless the user objects.
+- **Default to action**: Assume surfaced dependencies are correct and will be logged. The user only needs to flag exceptions — removals, modifications, or additions. This minimizes friction and keeps the process moving.
+- **Biased toward fewer, higher-quality dependencies**: The old tracker failed because it tracked too much. Focus on the dependencies that actually matter — the ones that would block or significantly delay an initiative.
+- **Transparent about capacity**: When historical data suggests a dependency is at risk of being declined or deferred, share that context. Teams appreciate knowing this upfront so they can engage earlier or scope differently.
+- **Actionable, not alarming**: Capacity warnings should be framed as "here's how to increase your chances" not "this probably won't work." Suggest concrete next steps (engage early, scope small, route through a different team).
+
+## Reference Data
+- Dependency Intelligence: `projects/roadmap-refresh/data/dependency-intelligence.json`
+- Domain Ownership: `projects/roadmap-refresh/data/domain-ownership.json`
+- Team Registry: `projects/roadmap-refresh/data/team-registry.json`
+- Fiscal Calendar: `projects/roadmap-refresh/data/fiscal-calendar.json`
+- Central Roadmap (Notion): `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`
+- Dependency Tracker (Notion): `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
+
+## Edge Cases
+
+- **No dependencies found**: If scanning and pattern matching surface nothing, tell the user: "We didn't find any likely dependencies for your initiatives. That's not unusual — some teams are more self-contained. If dependencies come up later, you can always add them directly to the tracker."
+- **User dismisses all suggestions**: That's fine. Don't push back. End with: "Got it — no dependencies to log right now. You can always come back to this later."
+- **User wants to add dependencies for initiatives not in the Central Roadmap**: Allow it, but note that the Related Initiative field will be empty. Ask if they want to add the initiative first.
+- **Duplicate dependencies**: Before creating, check if a similar dependency already exists in the tracker (same initiative + receiving team). If so, flag it: "It looks like there's already a dependency logged for [team] on [initiative]. Want to update that one instead?"
+- **User is unsure about a field**: It's OK to leave optional fields blank. The only required fields are: Dependency / Overview of Ask, Receiving Team, and Related Initiative.
+- **All dependencies target capacity-constrained teams**: If every surfaced dependency is flagged as at-risk, don't overwhelm with warnings. Summarize once: "A few of these target teams that were capacity-constrained last fiscal year. We'd recommend reaching out early to those teams to discuss scope."

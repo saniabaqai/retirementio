@@ -1,0 +1,5 @@
+{
+  "name": "dependency-intelligence",
+  "description": "Analyzes historical dependency data to generate and update the dependency-intelligence.json reference file used by the dependency surfacing skill",
+  "skills": ["dependency-intelligence"]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "dependency-surfacing",
+  "description": "Conversationally helps teams identify, confirm, and log cross-team dependencies to the Notion dependency tracker",
+  "skills": ["dependency-surfacing"]
+}

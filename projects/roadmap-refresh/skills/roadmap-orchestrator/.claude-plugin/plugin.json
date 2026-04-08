@@ -1,0 +1,5 @@
+{
+  "name": "roadmap-orchestrator",
+  "description": "Orchestrates the full roadmap refresh workflow — guides teams through transcribing initiatives, surfacing dependencies, and logging them to the tracker",
+  "skills": ["roadmap-orchestrator"]
+}
