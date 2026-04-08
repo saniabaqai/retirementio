@@ -10,9 +10,21 @@
 
 This skill notifies receiving teams when new dependencies have been logged against them in the Dependency Tracker. It's designed to be run after the **dependency-surfacing** skill (step 2) or on its own to send a roundup of recent dependencies.
 
-**This is Level 1 of the notification system** — it posts to Slack channels and links to Notion. Future levels will add structured responses (accept/decline) and conversational reply paths.
+**This is Level 1 of the notification system** — it posts to Slack channels and links to Notion. Teams respond directly in the thread, and the **dependency-response** skill captures those replies and updates the tracker.
 
 **Note: This skill is optional.** Teams can always check the Dependency Tracker directly. This just makes sure nothing gets missed.
+
+## Status Lifecycle
+
+This skill is responsible for the **Not Started → Notified** transition:
+
+| Status | Meaning |
+|--------|---------|
+| **Not Started** | Default when logged (set by dependency-surfacing) |
+| **Notified** | Notification sent to receiving team's Slack channel (set by this skill) |
+| **Under Consideration** | Receiving team acknowledged, discussing with requesting team (set by dependency-response) |
+| **Approved** | Receiving team confirmed they'll deliver (set by dependency-response) |
+| **Declined** | Receiving team can't commit (set by dependency-response) |
 
 ## Inputs
 
@@ -37,7 +49,7 @@ This skill notifies receiving teams when new dependencies have been logged again
 **If called standalone:**
 - Ask: "Want to notify for dependencies logged today, this week, or specific ones?"
 - Query the Dependency Tracker for dependencies matching the criteria:
-  - Filter by `Dependency Status` = "Not Started" (not yet acknowledged)
+  - Filter by `Dependency Status` = "Not Started" (not yet notified)
   - Filter by date range if specified
   - Optionally filter by requesting team
 
@@ -99,9 +111,14 @@ For each receiving team, compose a single roundup message. Format:
 >
 > :point_right: View in tracker: [Notion link]
 >
-> _Please review and update the status in the tracker when you have a chance. Questions? Reach out to [requesting team DRI]._
+> _Questions about this ask? Reach out directly to [requesting team DRI]. Then come back here to log your decision._
 >
-> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
+> **To respond, reply in this thread:**
+> - :hourglass_flowing_sand: _"Looking into it"_ — if you need to discuss with the requesting team first
+> - :white_check_mark: _"Approved"_ — with optional details (e.g., "approved, targeting mid-May")
+> - :x: _"Declining"_ — with a brief reason
+>
+> _Want these notifications in a different channel? Reply with "send future dependency notifications to #channel-name"_
 
 **If multiple dependencies from different teams:**
 
@@ -120,9 +137,14 @@ For each receiving team, compose a single roundup message. Format:
 >
 > :point_right: View all in tracker: [Notion link to filtered view]
 >
-> _Please review and update statuses in the tracker when you have a chance._
+> _Questions? Reach out directly to the requesting team. Then come back here to log your decision._
 >
-> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
+> **To respond, reply in this thread** (reference the ask by number):
+> - :hourglass_flowing_sand: _"Looking into #2"_ — if you need to discuss with the requesting team first
+> - :white_check_mark: _"Approved #1, #3"_ — with optional details (e.g., "targeting mid-May")
+> - :x: _"Declining #2"_ — with a brief reason
+>
+> _Want these notifications in a different channel? Reply with "send future dependency notifications to #channel-name"_
 
 **If multiple dependencies from the same requesting team:**
 
@@ -138,9 +160,14 @@ For each receiving team, compose a single roundup message. Format:
 >
 > :point_right: View all in tracker: [Notion link]
 >
-> _Please review and update statuses in the tracker. Reach out to [requesting team DRI] with questions._
+> _Questions? Reach out directly to [requesting team DRI]. Then come back here to log your decision._
 >
-> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
+> **To respond, reply in this thread** (reference the ask by number):
+> - :hourglass_flowing_sand: _"Looking into #1"_ — if you need to discuss with the requesting team first
+> - :white_check_mark: _"Approved #1, #2"_ — with optional details (e.g., "targeting mid-May")
+> - :x: _"Declining #2"_ — with a brief reason
+>
+> _Want these notifications in a different channel? Reply with "send future dependency notifications to #channel-name"_
 
 ### Step 5: Preview & Confirm
 
@@ -158,11 +185,13 @@ Note which channels were auto-discovered vs. saved preferences vs. manually spec
 
 Wait for user confirmation before posting.
 
-### Step 6: Send Notifications
+### Step 6: Send Notifications & Update Status
 
 Post each message using `mcp__slackgustoofficialmcp__slack_send_message`.
 
-After sending, save any newly discovered channels to `channel-preferences.json` so future notifications go to the same place without re-discovering.
+**After sending, update each dependency's status in Notion** from "Not Started" to **"Notified"** using `mcp__notiongusto__notion-update-page`. This marks that the receiving team has been informed and is expected to respond.
+
+Save any newly discovered channels to `channel-preferences.json` so future notifications go to the same place without re-discovering.
 
 Report results:
 
@@ -171,8 +200,9 @@ Report results:
 > - #[channel-2]: 1 ask for [Team B] — [link to message]
 > - #[channel-3]: 2 asks for [Team C] — [link to message]
 >
-> Receiving teams can review and update statuses in the Dependency Tracker:
-> https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143
+> Tracker statuses updated to "Notified."
+>
+> Receiving teams can respond directly in the Slack threads. Run `/dependency-response` in a day or two to capture their replies and update the tracker.
 >
 > Channel preferences saved for future notifications."
 
@@ -188,22 +218,23 @@ This can be handled manually for now (Level 1). In Level 2+, this could be autom
 ## Batching & Deduplication
 
 - **Same-day batching**: If the skill is run multiple times in the same day for the same receiving team, it should batch all asks into a single message rather than sending multiple separate notifications.
-- **Deduplication**: Before sending, check if a notification was already sent for a given dependency (look for the Notion link in recent channel messages). If so, skip it and note: "Already notified [team] about [ask] — skipping."
+- **Deduplication**: Before sending, check if a notification was already sent for a given dependency (check tracker status = "Notified", "Under Consideration", "Approved", or "Declined"). If so, skip it and note: "Already notified [team] about [ask] — skipping."
 - **Roundup mode**: When called standalone with a time range, group all pending notifications into roundups per receiving team regardless of when the dependencies were logged.
 
 ## Tone & Approach
 
 - **Informative, not demanding**: These are notifications, not assignments. The receiving team decides how to respond.
 - **Concise**: Keep messages scannable. Teams get a lot of Slack notifications — don't bury the key info.
-- **Actionable**: Always include a link to the tracker entry. Make it easy to take the next step.
+- **Actionable**: Always include a link to the tracker entry and clear response instructions. Make it easy to take the next step.
 - **Respectful of receiving team's time**: Don't ping individuals unless the user explicitly asks. Post to channels and let the team triage internally.
 - **Batch over blast**: One well-organized roundup is better than 10 separate messages.
+- **Redirect questions, capture decisions**: The notification thread is for logging decisions, not for cross-team debate. Direct questions to the requesting team DRI.
 
 ## Integration with Orchestrator
 
 The orchestrator can optionally call this skill after dependency surfacing:
 
-> "Dependencies are logged. Want to notify the receiving teams now, or would you rather wait and send a roundup later?"
+> "Dependencies are logged. Want to notify the receiving teams now, or would you rather send a roundup later?"
 
 If the user says yes, pass the logged dependency URLs to this skill. If no, they can always run `/dependency-notification` later.
 
@@ -222,18 +253,3 @@ If the user says yes, pass the logged dependency URLs to this skill. If no, they
 - **Weekend/off-hours**: Don't worry about timing for Level 1. Future levels can add schedule-aware delivery.
 - **Team requests channel redirect**: Update `channel-preferences.json` and confirm in-thread. Takes effect on the next notification run.
 - **Auto-discovered channel looks wrong**: The preview step (Step 5) labels auto-discovered channels so the user can override before sending.
-
-## Future Levels (Not Built Yet)
-
-**Level 2: Structured Response**
-- Add reaction-based responses to the Slack message
-- Watch for reactions and update Notion tracker status
-- Send confirmation back to the requesting team
-- Automate channel redirect handling via Slack listener
-
-**Level 3: Conversational Response**
-- Receiving team DRI runs `/respond-to-dependency`
-- Walks through accept/decline/need more info
-- Captures committed date, assigned DRI, or decline reason
-- Updates Notion tracker and notifies requesting team
-- Enables back-and-forth negotiation on scope and timing

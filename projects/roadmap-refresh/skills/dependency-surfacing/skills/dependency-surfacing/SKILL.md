@@ -15,6 +15,18 @@ This skill is **step 2** in the roadmap refresh workflow. It runs after the **ro
 
 The skill conversationally guides a team through identifying, confirming, and logging their cross-team dependencies to the Notion Dependency Tracker. It combines explicit dependencies found in planning artifacts with potential dependencies surfaced using historical patterns, then helps the user refine and submit them.
 
+## Status Lifecycle
+
+This skill is responsible for creating dependencies with the initial **"Not Started"** status. The full lifecycle:
+
+| Status | Meaning | Set by |
+|--------|---------|--------|
+| **Not Started** | Default when logged | This skill (dependency-surfacing) |
+| **Notified** | Notification sent to receiving team's Slack channel | dependency-notification |
+| **Under Consideration** | Receiving team acknowledged, discussing with requesting team | dependency-response |
+| **Approved** | Receiving team confirmed they'll deliver | dependency-response |
+| **Declined** | Receiving team can't commit | dependency-response |
+
 ## Inputs
 
 ### From Prior Step (roadmap-transcriber)

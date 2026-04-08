@@ -1,0 +1,5 @@
+{
+  "name": "dependency-response",
+  "description": "Scans Slack notification threads for team responses and updates the Dependency Tracker in Notion",
+  "skills": ["dependency-response"]
+}
