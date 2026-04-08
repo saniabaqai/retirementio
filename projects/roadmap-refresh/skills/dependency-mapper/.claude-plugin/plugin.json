@@ -1,0 +1,5 @@
+{
+  "name": "dependency-mapper",
+  "description": "Analyzes initiative details and infers potential cross-team dependencies based on domain ownership",
+  "skills": ["dependency-mapper"]
+}

@@ -1,0 +1,38 @@
+{
+  "_metadata": {
+    "source": "https://www.notion.so/333ad673c6c28084ba25e73581cbbb75",
+    "last_updated": "2026-04-07",
+    "description": "Teams that participate in the 6-month roadmap refresh process"
+  },
+  "team_types": [
+    {
+      "type": "App Teams",
+      "description": "Product teams that own specific application areas"
+    },
+    {
+      "type": "Crosscutting R&D",
+      "description": "Platform and infrastructure teams that support multiple app teams"
+    },
+    {
+      "type": "Crosscutting GTM",
+      "description": "Go-to-market teams (Growth, Marketing, Sales)"
+    }
+  ],
+  "teams": [
+    { "name": "Employer Experience", "type": "App Teams" },
+    { "name": "Hiring & Onboarding", "type": "App Teams" },
+    { "name": "Payroll", "type": "App Teams" },
+    { "name": "Benefits", "type": "App Teams" },
+    { "name": "Time & Attendance", "type": "App Teams" },
+    { "name": "Contractor Payments", "type": "App Teams" },
+    { "name": "International", "type": "App Teams" },
+    { "name": "Compliance", "type": "App Teams" },
+    { "name": "Integrations", "type": "App Teams" },
+    { "name": "Mobile Core", "type": "App Teams" },
+    { "name": "Finance", "type": "App Teams" },
+    { "name": "R&D Platform", "type": "App Teams" },
+    { "name": "Growth", "type": "App Teams" },
+    { "name": "Money", "type": "App Teams" },
+    { "name": "AIT", "type": "App Teams" }
+  ]
+}
