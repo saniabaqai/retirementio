@@ -60,6 +60,16 @@
       "name": "interview-debrief",
       "source": "./skills/interview-debrief",
       "description": "Converts raw interview notes into a structured, Greenhouse-ready scorecard anchored to role criteria from the SPOT doc — reduces bias and makes debriefs consistent across candidates."
+    },
+    {
+      "name": "roadmap-transcriber",
+      "source": "./projects/roadmap-refresh/skills/roadmap-transcriber",
+      "description": "Extract initiatives from planning docs, classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap in Notion."
+    },
+    {
+      "name": "dependency-mapper",
+      "source": "./projects/roadmap-refresh/skills/dependency-mapper",
+      "description": "Analyze roadmap initiatives and infer cross-team dependencies based on domain ownership data."
     }
   ]
 }
