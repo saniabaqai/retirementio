@@ -52,3 +52,6 @@ Thumbs.db
 logs/
 *.log
 pipeline_status.json
+
+# Skill configs with internal IDs (use config-template.md instead)
+**/references/config.md

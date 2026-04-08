@@ -60,6 +60,11 @@
       "name": "interview-debrief",
       "source": "./skills/interview-debrief",
       "description": "Converts raw interview notes into a structured, Greenhouse-ready scorecard anchored to role criteria from the SPOT doc — reduces bias and makes debriefs consistent across candidates."
+    },
+    {
+      "name": "apa-metrics",
+      "source": "./skills/apa-metrics",
+      "description": "APA week-over-week metrics — pulls 401(k) plan task data from BigQuery, computes WoW deltas and YoY completion pacing, and publishes to Google Sheets and Notion."
     }
   ]
 }
