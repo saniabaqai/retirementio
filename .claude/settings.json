@@ -1,0 +1,23 @@
+{
+  "extraKnownMarketplaces": {
+    "io-claude-base": {
+      "source": {
+        "source": "github",
+        "repo": "gusto/io-claude-base"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "io-data-governance@io-claude-base": true,
+    "gusto-formatter@io-claude-base": true,
+    "token-optimizer@io-claude-base": true,
+    "quick-connect@io-claude-base": true,
+    "switchboard-hosting@io-claude-base": true,
+    "daily-briefing@io-claude-base": true,
+    "meeting-prep@io-claude-base": true,
+    "action-tracker@io-claude-base": true,
+    "channel-digest@io-claude-base": true,
+    "cycle-doc@io-claude-base": true,
+    "interview-debrief@io-claude-base": true
+  }
+}

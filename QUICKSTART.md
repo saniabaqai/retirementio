@@ -39,7 +39,7 @@ This checks that:
 
 ## Step 5: Start Using Skills
 
-Try these commands in Claude Code:
+The repo's `.claude/settings.json` automatically enables all I/O skills when you open the project in Claude Code. Try these commands:
 
 | Command | What it does |
 |---------|-------------|
@@ -47,6 +47,13 @@ Try these commands in Claude Code:
 | `/gusto-formatter` | Apply Gusto brand standards |
 | `/token-optimizer` | Audit for token efficiency |
 | `/quick-connect` | Schedule a meeting |
+| `/daily-briefing` | Morning briefing from Calendar, Gmail, Slack |
+| `/meeting-prep` | Prepare context for upcoming meetings |
+| `/action-tracker` | View all open action items |
+| `/channel-digest` | Summarize Slack channel activity |
+| `/cycle-doc` | Create GTM cycle documents |
+| `/interview-debrief` | Convert interview notes to scorecards |
+| `/switchboard-hosting` | Deploy apps on Switchboard |
 
 ## Common First-Time Issues
 

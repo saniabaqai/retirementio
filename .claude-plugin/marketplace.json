@@ -65,6 +65,16 @@
       "name": "apa-metrics",
       "source": "./skills/apa-metrics",
       "description": "APA week-over-week metrics — pulls 401(k) plan task data from BigQuery, computes WoW deltas and YoY completion pacing, and publishes to Google Sheets and Notion."
+    },
+    {
+      "name": "roadmap-transcriber",
+      "source": "./projects/roadmap-refresh/skills/roadmap-transcriber",
+      "description": "Extract initiatives from planning docs, classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap in Notion."
+    },
+    {
+      "name": "dependency-mapper",
+      "source": "./projects/roadmap-refresh/skills/dependency-mapper",
+      "description": "Analyze roadmap initiatives and infer cross-team dependencies based on domain ownership data."
     }
   ]
 }
