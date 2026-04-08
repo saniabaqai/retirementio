@@ -21,8 +21,8 @@ This skill notifies receiving teams when new dependencies have been logged again
 - **Time range**: "Send notifications for all dependencies logged today/this week"
 
 ### Reference Data
-- `projects/roadmap-refresh/data/domain-ownership.json` — team DRIs, Slack channels
-- `projects/roadmap-refresh/data/team-registry.json` — team metadata
+- `projects/roadmap-refresh/data/domain-ownership.json` — team DRIs
+- `projects/roadmap-refresh/data/channel-preferences.json` — saved team→channel mappings (created automatically)
 
 ### Source Database
 - **Dependency Tracker**: `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
@@ -49,15 +49,39 @@ Group all dependencies by receiving team. For each receiving team, collect:
 - The ask summary, type, impact, and date needed
 - Links to the Notion tracker entries
 
-### Step 3: Look Up Notification Channels
+### Step 3: Discover Notification Channels
 
-For each receiving team, find where to post:
+For each receiving team, find where to post using this 3-tier approach:
 
-1. **Check `domain-ownership.json`** for the team's Slack channel
-2. **Check `team-registry.json`** for team lead/DRI contact info
-3. **If no channel found**: Ask the user — "I can't find a Slack channel for [team]. Which channel should I post to?"
+#### Tier 1: Check Saved Preferences
+Check `projects/roadmap-refresh/data/channel-preferences.json` for a saved team→channel mapping. This file is updated automatically when teams request a channel redirect (see message footer below). Format:
 
-Store the channel mapping for future use.
+```json
+{
+  "team_channels": {
+    "People OS": { "channel": "#people-os-eng", "updated_by": "People OS team", "updated_at": "2026-04-08" },
+    "Benefits": { "channel": "#benefits-team", "updated_by": "Benefits team", "updated_at": "2026-04-01" }
+  }
+}
+```
+
+If a saved preference exists for the team, use it.
+
+#### Tier 2: Auto-Discover via Slack Search
+If no saved preference exists, use `mcp__slackgustoofficialmcp__slack_search_channels` to find a matching channel:
+
+1. Search for the team name (e.g., "People OS", "Mobile Core", "CoreX AI")
+2. Look for channels that match common patterns: `#[team-name]`, `#[team-name]-eng`, `#[team-name]-team`, `#[team-name]-internal`
+3. Prefer channels with these signals:
+   - Name closely matches the team name
+   - Has recent activity (not archived)
+   - Has a reasonable member count (not a 2-person DM-style channel)
+4. If multiple plausible channels are found, pick the most likely one and note it in the preview (Step 5) so the user can correct it.
+
+#### Tier 3: Ask the User
+If auto-discovery doesn't find a confident match:
+- Ask: "I couldn't find a Slack channel for [team]. Which channel should I post to?"
+- Save the answer to `channel-preferences.json` for future use.
 
 ### Step 4: Compose Messages
 
@@ -76,6 +100,8 @@ For each receiving team, compose a single roundup message. Format:
 > :point_right: View in tracker: [Notion link]
 >
 > _Please review and update the status in the tracker when you have a chance. Questions? Reach out to [requesting team DRI]._
+>
+> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
 
 **If multiple dependencies from different teams:**
 
@@ -95,6 +121,8 @@ For each receiving team, compose a single roundup message. Format:
 > :point_right: View all in tracker: [Notion link to filtered view]
 >
 > _Please review and update statuses in the tracker when you have a chance._
+>
+> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
 
 **If multiple dependencies from the same requesting team:**
 
@@ -111,6 +139,8 @@ For each receiving team, compose a single roundup message. Format:
 > :point_right: View all in tracker: [Notion link]
 >
 > _Please review and update statuses in the tracker. Reach out to [requesting team DRI] with questions._
+>
+> _Want these notifications in a different channel? Reply in-thread with "send future dependency notifications to #channel-name" and we'll update your preferences._
 
 ### Step 5: Preview & Confirm
 
@@ -119,10 +149,12 @@ Before sending anything, show the user a preview:
 > "Here's what I'm about to send:
 >
 > **#[channel-1]** (for [Receiving Team A]): 3 dependency asks from Mobile Core, CoreX AI
-> **#[channel-2]** (for [Receiving Team B]): 1 dependency ask from Mobile Core
-> **#[channel-3]** (for [Receiving Team C]): 2 dependency asks from Mobile Core
+> **#[channel-2]** (for [Receiving Team B]): 1 dependency ask from Mobile Core _(auto-discovered channel)_
+> **#[channel-3]** (for [Receiving Team C]): 2 dependency asks from Mobile Core _(saved preference)_
 >
 > Total: [N] messages to [M] channels. Send now?"
+
+Note which channels were auto-discovered vs. saved preferences vs. manually specified, so the user can catch any mismatches before sending.
 
 Wait for user confirmation before posting.
 
@@ -130,7 +162,9 @@ Wait for user confirmation before posting.
 
 Post each message using `mcp__slackgustoofficialmcp__slack_send_message`.
 
-After sending, report results:
+After sending, save any newly discovered channels to `channel-preferences.json` so future notifications go to the same place without re-discovering.
+
+Report results:
 
 > "Done! Sent [N] notifications:
 > - #[channel-1]: 3 asks for [Team A] — [link to message]
@@ -138,7 +172,18 @@ After sending, report results:
 > - #[channel-3]: 2 asks for [Team C] — [link to message]
 >
 > Receiving teams can review and update statuses in the Dependency Tracker:
-> https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143"
+> https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143
+>
+> Channel preferences saved for future notifications."
+
+## Handling Channel Redirects
+
+When a team replies in-thread with "send future dependency notifications to #new-channel":
+
+1. Update `channel-preferences.json` with the new channel mapping
+2. Reply in-thread confirming: "Got it! Future dependency notifications for [team] will go to #new-channel."
+
+This can be handled manually for now (Level 1). In Level 2+, this could be automated via a Slack workflow or bot listener.
 
 ## Batching & Deduplication
 
@@ -164,17 +209,19 @@ If the user says yes, pass the logged dependency URLs to this skill. If no, they
 
 ## Reference Data
 - Domain Ownership: `projects/roadmap-refresh/data/domain-ownership.json`
-- Team Registry: `projects/roadmap-refresh/data/team-registry.json`
+- Channel Preferences: `projects/roadmap-refresh/data/channel-preferences.json`
 - Dependency Tracker (Notion): `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
 
 ## Edge Cases
 
-- **No Slack channel found for a team**: Ask the user which channel to post to. Don't skip silently.
+- **No Slack channel found for a team**: Auto-discover via Slack search. If that fails, ask the user which channel to post to. Don't skip silently.
 - **Receiving team is the same as requesting team**: Skip notification — internal dependencies don't need Slack alerts.
 - **Very large roundup (10+ dependencies for one team)**: Summarize in the Slack message and link to the tracker for the full list. Don't post a wall of text.
 - **User wants to edit a message before sending**: Allow it. Show the draft, let them tweak, then send.
 - **Dependency was already acknowledged**: If the tracker status is anything other than "Not Started", skip it — the team already knows.
 - **Weekend/off-hours**: Don't worry about timing for Level 1. Future levels can add schedule-aware delivery.
+- **Team requests channel redirect**: Update `channel-preferences.json` and confirm in-thread. Takes effect on the next notification run.
+- **Auto-discovered channel looks wrong**: The preview step (Step 5) labels auto-discovered channels so the user can override before sending.
 
 ## Future Levels (Not Built Yet)
 
@@ -182,6 +229,7 @@ If the user says yes, pass the logged dependency URLs to this skill. If no, they
 - Add reaction-based responses to the Slack message
 - Watch for reactions and update Notion tracker status
 - Send confirmation back to the requesting team
+- Automate channel redirect handling via Slack listener
 
 **Level 3: Conversational Response**
 - Receiving team DRI runs `/respond-to-dependency`
