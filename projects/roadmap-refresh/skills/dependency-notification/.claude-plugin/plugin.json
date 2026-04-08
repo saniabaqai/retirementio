@@ -1,0 +1,5 @@
+{
+  "name": "dependency-notification",
+  "description": "Notifies receiving teams about new dependency asks via Slack, with daily roundup batching",
+  "skills": ["dependency-notification"]
+}
