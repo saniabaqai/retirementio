@@ -493,7 +493,6 @@ Once confirmed, write to the Central Roadmap database.
 | Template Field | Notion Property | Type |
 |----------------|-----------------|------|
 | Initiative name | `Initiative` | title |
-| Tier | `Company Priority` | select: #1 Gus, #2 GTM Plumbing, #3 New Capabilities |
 | Driver team | `Driver Teams` | multi_select |
 | DRI | `DRI` | text |
 | Expected start | `Expected Start Mo` | date |
@@ -505,16 +504,15 @@ Once confirmed, write to the Central Roadmap database.
 | Timing type | `Timing Type` | select |
 | Workstream | `Workstream` | select |
 
-### Tier to Company Priority Mapping
+### Company Priority — Downstream Decision
 
-| EPDD Tier | Company Priority |
-|-----------|------------------|
-| T1 — Major Product Launch | #1 Gus |
-| T2 — Feature Launch | #2 GTM Plumbing or #3 New Capabilities |
-| T3 — Feature Enhancement | #3 New Capabilities |
-| T4 — Small Improvements | (may not need Central Roadmap entry) |
+**Do NOT assign Company Priority during transcription.** This field is set by leadership downstream during roadmap review, not by the transcriber or product teams.
 
-*Note: T2 mapping depends on whether the feature is GTM-critical or capability expansion. Ask user if unclear.*
+- Leave `Company Priority` blank when creating entries
+- Never flag it as a "gap to fill" or "item requiring input"
+- EPDD Tier (T1–T4) is for classification only — it does NOT map to Company Priority
+
+*The Company Priority field (#1 Gus, #2 GTM Plumbing, #3 New Capabilities) reflects cross-company prioritization decisions made after all teams have submitted their roadmaps.*
 
 ### For Updates
 
