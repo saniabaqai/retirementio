@@ -1,6 +1,7 @@
 # APA Metrics Configuration
 
 Copy this file to `config.md` and fill in your settings.
+Get the values from the APA team lead (currently Akhila Raman).
 
 ---
 
@@ -23,7 +24,7 @@ The ID is the long string in the URL between `/d/` and `/edit`:
 Parent page for weekly metric snapshots.
 
 ```
-APA Parent Page ID: 33cad673c6c280b6aa76fe976905290e
+APA Parent Page ID: <notion-page-id>
 ```
 
 ---
@@ -33,7 +34,17 @@ APA Parent Page ID: 33cad673c6c280b6aa76fe976905290e
 Channel for weekly metric summaries.
 
 ```
-#apa-weekly (CXXXXXXXXXX)
+<#channel-name> (<slack-channel-id>)
+```
+
+---
+
+## Tenants
+
+Tenant identifiers to include in queries:
+
+```
+Tenants: <comma-separated tenant identifiers>
 ```
 
 ---
@@ -41,9 +52,9 @@ Channel for weekly metric summaries.
 ## Plan Year Settings
 
 ```
-Current Plan Year: 2025
-Prior Plan Year: 2024
-Launch Year: 2026
+Current Plan Year: <YYYY>
+Prior Plan Year: <YYYY>
+Launch Year: <YYYY>
 ```
 
 These control which plan years the queries filter on. Update annually.
@@ -52,14 +63,12 @@ These control which plan years the queries filter on. Update annually.
 
 ## Task Types
 
-The 5 APA task types tracked (do not change unless Guideline adds new task types):
+Task type keys to track (get from APA team lead):
 
 ```
-DcPlanAnnualCompanyInfoTasker
-DcParticipantCompensationUpdateTasker
-Compliance::CompensationCollection::Public::DcParticipantSeiCompensationCollectionTasker
-DcParticipantComplianceRefundTasker
-ProfitSharingProposalTasker
+<task-type-key-1>
+<task-type-key-2>
+...
 ```
 
 ## Display Names
@@ -67,9 +76,25 @@ ProfitSharingProposalTasker
 Friendly names for the task types used in reports:
 
 ```
-DcPlanAnnualCompanyInfoTasker: Company Info
-DcParticipantCompensationUpdateTasker: Compensation Collection
-Compliance::CompensationCollection::Public::DcParticipantSeiCompensationCollectionTasker: SEI Compensation
-DcParticipantComplianceRefundTasker: Compliance Refund
-ProfitSharingProposalTasker: Profit Sharing
+<task-type-key-1>: <Display Name>
+<task-type-key-2>: <Display Name>
+...
+```
+
+---
+
+## Queries
+
+Paste the two BigQuery queries here. Get from APA team lead.
+
+### Query A: Weekly Launches (by tenant)
+
+```sql
+<paste Query A here>
+```
+
+### Query B: Weekly Completions (by tenant, YoY Pacing)
+
+```sql
+<paste Query B here>
 ```
