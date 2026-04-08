@@ -1,3 +1,9 @@
+---
+name: roadmap-transcriber
+description: Extract initiatives from planning docs (Google Docs, Slides, Notion), classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap. Use when someone asks to transcribe a roadmap, import a planning doc, extract or classify initiatives, or provides a planning document URL.
+allowed-tools: [Read, mcp__gdocsgusto__fetch, mcp__gdocsgusto__list_tabs, mcp__gdocsgusto__fetch_tab, mcp__gslidesgusto__fetch, mcp__notiongusto__notion-fetch, mcp__notiongusto__notion-create-pages, mcp__notiongusto__notion-update-page, mcp__notiongusto__notion-search, AskUserQuestion]
+---
+
 # Roadmap Initiative Transcriber
 
 Extract, classify, and validate R&D roadmap initiatives from planning documents, then transcribe them into the Central Roadmap with full metadata.
