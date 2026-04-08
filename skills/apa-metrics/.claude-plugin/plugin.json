@@ -1,0 +1,5 @@
+{
+  "name": "apa-metrics",
+  "version": "1.0.0",
+  "description": "APA week-over-week metrics — pulls 401(k) plan task launch and completion data from BigQuery, computes WoW deltas and YoY pacing, and publishes to Google Sheets and Notion."
+}
