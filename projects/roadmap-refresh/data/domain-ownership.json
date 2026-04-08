@@ -1,0 +1,286 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "last_synced": "2026-04-07",
+    "sources": {
+      "org_chart": "https://docs.google.com/presentation/d/1FME6C_labHYhj-N5bEqpuxc8LMsEi6QqZ1nKWs2R1vk",
+      "codebase": "Gusto/zenpayroll",
+      "package_count": 596
+    }
+  },
+  "hierarchy": {
+    "orgs": ["Applications", "Core Experiences", "Growth", "Core Platform", "Foundation Eng", "Standalone Entities"],
+    "levels": ["Org", "Group", "Team", "Pod"]
+  },
+  "groups": [
+    {
+      "name": "Pay Group",
+      "org": "Applications",
+      "lead": "Chris Cosgrove",
+      "teams": ["Payroll", "Tax", "Time", "Contractors + EOR"]
+    },
+    {
+      "name": "Money Group",
+      "org": "Applications",
+      "lead": "Dan Loomis",
+      "teams": ["Consumer Money", "Business Money", "Payments", "Tax Credits"]
+    },
+    {
+      "name": "Benefits Group",
+      "org": "Applications",
+      "lead": "Julia Miller",
+      "teams": ["Benefits Advisory", "BenAdmin", "Alternatives to SGHI"]
+    },
+    {
+      "name": "Company Group",
+      "org": "Applications",
+      "lead": "Bridgette Haymaker",
+      "teams": ["Gusto Solo", "Business Insurance", "Entity Management"]
+    },
+    {
+      "name": "HR Experiences Group",
+      "org": "Applications",
+      "lead": "Rachel Kaplowitz",
+      "teams": ["HR Compliance Experiences", "People & Culture Apps", "Gusto HR Partners", "Compliance Advisory"]
+    },
+    {
+      "name": "Gusto Pro Group",
+      "org": "Applications",
+      "lead": "Bridgette Haymaker",
+      "teams": ["Efficient Workflows", "Integrations", "Advisory", "Growth"]
+    },
+    {
+      "name": "Core Experiences",
+      "org": "Core Experiences",
+      "lead": "Amy Thibodeau",
+      "teams": ["Builder Enablement", "CoreX AI", "Reporting Platform", "Comms Platform", "Mobile Core", "People OS"]
+    },
+    {
+      "name": "Unified Service Platform",
+      "org": "Core Platform",
+      "lead": "Aparna Singh",
+      "teams": ["Help Platform", "CX BizTech"]
+    },
+    {
+      "name": "Growth & Commerce",
+      "org": "Growth",
+      "lead": "Jasper Malcolmson",
+      "teams": ["Growth Leads", "Onboarding & Activation", "Expansion", "Revenue Systems", "Commerce"]
+    }
+  ],
+  "teams": [
+    {
+      "name": "Payroll",
+      "group": "Pay Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Chris Cosgrove (interim)",
+        "engineering": "Nathan Maffeo",
+        "design": "Charles Martucci (interim)",
+        "data": "Robby Sanders"
+      },
+      "pods": ["Payroll Setup", "Payroll Prep", "Payroll Delivery", "Payroll Engine", "Payroll Platform", "Payroll Ledger", "Payroll Canada", "Pay Group Mobile"],
+      "legal_contact": "John Stumpf",
+      "compliance_contact": "Monica Joseph"
+    },
+    {
+      "name": "Tax",
+      "group": "Pay Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Luke Zeller",
+        "engineering": "Ernie Miller",
+        "design": "Ben Hester",
+        "data": "Maddy Pieper"
+      },
+      "pods": ["Tax Experiences", "Tax Accounts", "Tax Calculation", "Tax Payments & Filings", "Tax Platform"],
+      "legal_contact": "John Stumpf",
+      "compliance_contact": "Emmett Swan"
+    },
+    {
+      "name": "Time",
+      "group": "Pay Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Corey Seiderman",
+        "engineering": "Jessica Chin",
+        "design": "Ben Yee",
+        "data": "Lawrence Chin"
+      },
+      "pods": ["Scheduling", "Time Off", "Time Tracking", "Project Tracking"],
+      "legal_contact": "Gregory Green",
+      "compliance_contact": "Monica Joseph"
+    },
+    {
+      "name": "Contractors + EOR",
+      "group": "Pay Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Keith Barrett",
+        "engineering": "Joan Freed",
+        "design": "Ben Hester",
+        "data": "Nate Forbes"
+      },
+      "pods": ["EOR and Contracts", "Contractor Pay Prep", "Contractor Pay Delivery"],
+      "legal_contact": "Einat Philip",
+      "compliance_contact": "Paula Jernigan"
+    },
+    {
+      "name": "Consumer Money",
+      "group": "Money Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Dave Campbell",
+        "engineering": "Jiaqi Wang",
+        "design": "Cameron Wu",
+        "data": "Nate Parry"
+      },
+      "pods": ["CM Core Experience", "CM Foundation", "CM Emerging Products"],
+      "legal_contact": "Einat Philip",
+      "compliance_contact": "Jonathan Joyner"
+    },
+    {
+      "name": "Business Money",
+      "group": "Money Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Chris Lysiuk",
+        "engineering": "Zeus Mistry",
+        "design": "Cameron Wu",
+        "data": "Nate Parry"
+      },
+      "pods": ["Cash Flow", "Expenses"],
+      "legal_contact": "Einat Philip",
+      "compliance_contact": "Jonathan Joyner"
+    },
+    {
+      "name": "Payments",
+      "group": "Money Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "John Tullis",
+        "engineering": "Sanchay Subhedar",
+        "design": "Cameron Wu",
+        "data": "Nate Parry"
+      },
+      "pods": ["Payments Infrastructure"],
+      "legal_contact": "Einat Philip",
+      "compliance_contact": "Jonathan Joyner"
+    },
+    {
+      "name": "Benefits",
+      "group": "Benefits Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Julia Miller",
+        "engineering": "Ross O'Flanagan",
+        "design": "Sarah Babetski",
+        "data": "Cheng Qian"
+      },
+      "pods": ["New Benefits", "Benefits Growth", "Renewals", "Enrollment Experience", "Integrated Benefits", "Carrier Automation", "Orca", "Partnered Benefits", "PEO", "Carrier Registry"],
+      "legal_contact": "John Stumpf",
+      "compliance_contact": "Isabel Tejada"
+    },
+    {
+      "name": "HR Experiences",
+      "group": "HR Experiences Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Rachel Kaplowitz",
+        "engineering": "Eric Morris",
+        "design": "Tommy Kuntze",
+        "data": "TBH"
+      },
+      "pods": ["HR Compliance Experiences", "People & Culture Apps", "Gusto HR Partners", "Member Lifecycle"],
+      "legal_contact": "Blane Mall",
+      "compliance_contact": "Folasha Blugh"
+    },
+    {
+      "name": "Gusto Pro",
+      "group": "Gusto Pro Group",
+      "org": "Applications",
+      "quartet": {
+        "product": "Bridgette Haymaker",
+        "engineering": "Ian Smith",
+        "design": "Will Tsui",
+        "data": "Rebecca Ferrell"
+      },
+      "pods": ["Efficient Workflows", "Integrations", "Advisory", "Growth"],
+      "legal_contact": "John Stumpf",
+      "compliance_contact": "Shelly Abril"
+    }
+  ],
+  "package_ownership": {
+    "Payroll Setup": [
+      "packs/product_services/payroll/workweek"
+    ],
+    "Payroll Delivery": [
+      "packs/product_services/payroll/payroll_approval_requests"
+    ],
+    "Time Tools": [
+      "packs/product_services/time/time_off",
+      "packs/product_services/time/scheduling",
+      "packs/product_services/time/_admin",
+      "packs/product_services/time/_api"
+    ],
+    "Consumer Money": [
+      "packs/product_services/consumer_banking/helix",
+      "packs/product_services/consumer_banking/plaid_core_exchange"
+    ],
+    "Business Money": [
+      "packs/product_services/members/business_money_admin"
+    ],
+    "Benefits Applications": [
+      "packs/product_services/benefits/benefits_applications",
+      "packs/product_services/benefits/internal_benefits",
+      "packs/product_services/benefits/benefits_demo_scenarios",
+      "packs/product_services/benefits/benefit_adjuster"
+    ],
+    "Tax Calculation": [
+      "packs/product_services/payroll/tax_exemption",
+      "packs/product_services/payroll/payroll_recons",
+      "packs/product_services/payroll/subgraph_payroll_recons",
+      "packs/product_services/payroll/research_and_development_credit",
+      "packs/product_services/payroll/tax_documents_guided_refilings"
+    ],
+    "Identity Engineering": [
+      "packs/product_services/app_integrations/it_management"
+    ]
+  },
+  "product_surfaces": {
+    "Payroll": {
+      "description": "Powers the platform that ensures employees are paid accurately, compliantly, and on time",
+      "surfaces": ["Payroll run screens", "Pay schedules", "Payroll dashboard", "Off-cycles", "Paystubs", "Payroll reports"]
+    },
+    "Tax": {
+      "description": "Ensures tax withholdings are accurate and all taxes are paid and filed on time",
+      "surfaces": ["Tax setup", "Tax accounts", "Tax payments & filings", "W-2s", "1099s", "Tax amendments"]
+    },
+    "Time": {
+      "description": "Trusted and efficient way to track and pay hourly teams",
+      "surfaces": ["Timesheets", "Clock-in", "Time off requests", "PTO policies", "Scheduling", "Project tracking"]
+    },
+    "Benefits": {
+      "description": "Health insurance brokerage and benefits administration",
+      "surfaces": ["New plan applications", "Renewals", "Employee enrollments", "Carrier integrations", "COBRA", "HSA/FSA"]
+    },
+    "Money": {
+      "description": "Consumer and business banking products",
+      "surfaces": ["Gusto Cash Accounts", "On Demand Pay", "Bill Pay", "Lending", "Invoicing", "Expenses"]
+    },
+    "HR Experiences": {
+      "description": "Build confident, compliant workplaces",
+      "surfaces": ["Employee Handbooks", "Hiring/ATS", "I-9/E-Verify", "Performance Management", "Background Checks"]
+    },
+    "Gusto Pro": {
+      "description": "Tools for accountants to manage clients at scale",
+      "surfaces": ["Payroll Hub", "Smart Import", "Bookkeeping Integrations", "Firm Dashboard", "Partner Program"]
+    }
+  },
+  "sync_config": {
+    "package_yml_glob": "packs/**/package.yml",
+    "codeowners_path": ".github/CODEOWNERS",
+    "org_chart_presentation_id": "1FME6C_labHYhj-N5bEqpuxc8LMsEi6QqZ1nKWs2R1vk",
+    "refresh_schedule": "weekly"
+  }
+}
