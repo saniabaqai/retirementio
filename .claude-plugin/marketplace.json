@@ -75,6 +75,11 @@
       "name": "dependency-mapper",
       "source": "./projects/roadmap-refresh/skills/dependency-mapper",
       "description": "Analyze roadmap initiatives and infer cross-team dependencies based on domain ownership data."
+    },
+    {
+      "name": "internal-comms",
+      "source": "./skills/internal-comms",
+      "description": "Advises on internal communications strategy at Gusto - audience targeting, comms cascade sequencing, stakeholder alignment, timing, format best practices, and AMAs. Can also help draft communications and coordinate via #xfn-gustie-comms."
     }
   ]
 }

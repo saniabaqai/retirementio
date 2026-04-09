@@ -18,6 +18,7 @@
     "action-tracker@io-claude-base": true,
     "channel-digest@io-claude-base": true,
     "cycle-doc@io-claude-base": true,
-    "interview-debrief@io-claude-base": true
+    "interview-debrief@io-claude-base": true,
+    "internal-comms@io-claude-base": true
   }
 }
