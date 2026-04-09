@@ -1,0 +1,9 @@
+{
+  "name": "role-picker",
+  "version": "1.0.0",
+  "description": "Set the advisory role Claude should play for a task — HRBP, Financial Analyst, Researcher, Comms Expert, IO/CoS, Strategist, and more. Includes Gusto-grounded reference files for depth roles.",
+  "author": {
+    "name": "Brandon Lassoff",
+    "email": "brandon.lassoff@gusto.com"
+  }
+}
