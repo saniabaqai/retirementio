@@ -1,0 +1,8 @@
+{
+  "name": "google-apps-script-html-host",
+  "version": "1.0.0",
+  "description": "Give any HTML file a permanent shareable URL via Google Apps Script — paste new HTML to update, no redeployment needed",
+  "author": {
+    "name": "Saumya Chopra"
+  }
+}
