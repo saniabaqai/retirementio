@@ -1,7 +1,7 @@
 ---
 name: roadmap-transcriber
-description: Extract initiatives from planning docs (Google Docs, Slides, Notion), classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap. Use when someone asks to transcribe a roadmap, import a planning doc, extract or classify initiatives, or provides a planning document URL.
-allowed-tools: [Read, mcp__gdocsgusto__fetch, mcp__gdocsgusto__list_tabs, mcp__gdocsgusto__fetch_tab, mcp__gslidesgusto__fetch, mcp__notiongusto__notion-fetch, mcp__notiongusto__notion-create-pages, mcp__notiongusto__notion-update-page, mcp__notiongusto__notion-search, mcp__notiongusto__notion-query-data-sources, AskUserQuestion]
+description: Extract initiatives from planning docs (Google Docs, Slides, Sheets, Notion), classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap. Use when someone asks to transcribe a roadmap, import a planning doc, extract or classify initiatives, or provides a planning document URL.
+allowed-tools: [Read, mcp__gdocsgusto__fetch, mcp__gdocsgusto__list_tabs, mcp__gdocsgusto__fetch_tab, mcp__gslidesgusto__fetch, mcp__gsheetsgusto__fetch, mcp__gsheetsgusto__get_metadata, mcp__notiongusto__notion-fetch, mcp__notiongusto__notion-create-pages, mcp__notiongusto__notion-update-page, mcp__notiongusto__notion-search, mcp__notiongusto__notion-query-data-sources, AskUserQuestion]
 ---
 
 # Roadmap Initiative Transcriber
@@ -16,7 +16,7 @@ Extract, classify, and validate R&D roadmap initiatives from planning documents,
 - "classify initiatives"
 - "tier my roadmap"
 - "/roadmap-transcriber"
-- Any request involving a planning document URL (Google Doc, Notion, Slides)
+- Any request involving a planning document URL (Google Doc, Notion, Slides, Sheets)
 
 ---
 
@@ -64,7 +64,7 @@ All confirmed initiatives write to the **Living Gusto Central Roadmap**:
 If triggered without a source, ask:
 
 > To get started, I need a planning source. You can:
-> 1. **Paste a link** to your planning document (Google Doc, Slides, or Notion page)
+> 1. **Paste a link** to your planning document (Google Doc, Slides, Sheets, or Notion page)
 > 2. **Describe your initiatives** and I'll help classify them conversationally
 >
 > Which would you prefer?
@@ -74,6 +74,22 @@ If triggered without a source, ask:
 **Google Docs**: Use `mcp__gdocsgusto__list_tabs` first, then `mcp__gdocsgusto__fetch_tab` for relevant tabs. Look for tabs named "Plan", "Q3", "Roadmap", "Cycle", etc.
 
 **Google Slides**: Use `mcp__gslidesgusto__fetch`. Planning decks often have initiative tables on specific slides.
+
+**Google Sheets**: Use `mcp__gsheetsgusto__get_metadata` first to list available sheets, then `mcp__gsheetsgusto__fetch` with the relevant sheet name. Spreadsheets are often structured as:
+- **Rows** = individual initiatives
+- **Columns** = attributes (name, priority, owner, timing, status, description)
+
+Look for sheets named "Roadmap", "Initiatives", "Plan", "H1", "H2", "Q1", etc. Common column headers to identify:
+
+| Column Type | Common Headers |
+|-------------|----------------|
+| Initiative name | "Initiative", "Project", "Name", "Item", "Work Item" |
+| Priority | "Priority", "P0/P1/P2", "Tier", "Rank" |
+| Owner/DRI | "Owner", "DRI", "PM", "Lead" |
+| Timing | "Target", "ETA", "Due", "Quarter", "Cycle", "Date" |
+| Status | "Status", "State", "Progress" |
+| Size | "Size", "Effort", "T-shirt", "S/M/L" |
+| Description | "Description", "Details", "Scope", "Summary" |
 
 **Notion pages**: Use `mcp__notiongusto__notion-fetch`. If the page contains inline databases (`<database>` tags), these often have structured initiative data.
 
@@ -713,3 +729,5 @@ Use `mcp__notiongusto__notion-create-pages` with:
 **No risks found:** That's okay. Don't force risks where none exist. Offer to skip or let user add manually.
 
 **No below-the-line items found:** That's okay. Some teams may have clean prioritization. Offer to skip or let user add manually.
+
+**Google Sheets with multiple tabs:** Use `mcp__gsheetsgusto__get_metadata` to list sheets, then ask the user which sheet contains their roadmap if it's not obvious from the names.
