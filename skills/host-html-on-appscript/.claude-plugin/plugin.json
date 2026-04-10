@@ -1,0 +1,8 @@
+{
+  "name": "host-html-on-appscript",
+  "version": "1.1.0",
+  "description": "Share any HTML file with a permanent link using Google Apps Script. Update anytime — the URL stays the same.",
+  "author": {
+    "name": "Saumya Chopra"
+  }
+}

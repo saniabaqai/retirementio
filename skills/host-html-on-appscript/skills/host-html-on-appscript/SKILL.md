@@ -1,20 +1,16 @@
 ---
-name: google-apps-script-html-host
+name: host-html-on-appscript
 description: >
-  Host HTML files with a permanent, shareable link using Google Apps Script.
-  Use this skill whenever someone wants to host an HTML file, share a live link with teammates,
-  or maintain a stable URL they can update by pasting in new HTML — without redeploying.
-  Trigger proactively whenever someone says "host my HTML", "share a link to my page",
-  "give my team a link", wants to update a live page by pasting new HTML, or asks how to
-  make an HTML artifact accessible via a permanent URL using Google Apps Script.
+  Host any HTML file with a permanent link using Google Apps Script. Update the page anytime —
+  the URL stays the same. Use when someone wants to host HTML, share a page, turn an artifact
+  into a link, or publish a dashboard. Trigger on "host my HTML", "share this page",
+  "give me a link", "publish this HTML", or "make this shareable".
   Supports both UI (manual) and CLI (clasp) workflows.
 ---
 
-# Host HTML via Google Apps Script
+# Host HTML on Apps Script
 
-This skill walks you through setting up a **permanent, shareable URL** for an HTML page using
-Google Apps Script. To update what people see, you simply paste new HTML into the `index.html`
-file in the Apps Script editor — no redeployment needed.
+Share any HTML file with a permanent link using Google Apps Script. Update the page anytime — the URL stays the same.
 
 ---
 

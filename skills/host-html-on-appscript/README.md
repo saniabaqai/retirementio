@@ -1,13 +1,13 @@
-# Google Apps Script HTML Host
+# Host HTML on Apps Script
 
-Give any HTML file a permanent, shareable URL using Google Apps Script — no redeployment needed to update it.
+Share any HTML file with a permanent link using Google Apps Script. Update the page anytime — the URL stays the same.
 
 ## Skills
 
-### `google-apps-script-html-host`
-Walks you through setting up a Google Apps Script web app that serves an HTML file. The URL is permanent — to update the page, just paste new HTML into `index.html` in the Apps Script editor and save. No redeployment needed.
+### `host-html-on-appscript`
+Turn an HTML file into a shareable link. Update it anytime without changing the URL.
 
-**Use when:** You want to share a Claude artifact, dashboard, or internal HTML tool with teammates via a stable link.
+**Use when:** You want to share a Claude artifact, dashboard, or internal HTML tool with teammates.
 
 ## How updates work
 
@@ -19,11 +19,9 @@ Walks you through setting up a Google Apps Script web app that serves an HTML fi
 ### Via CLI (clasp)
 1. Edit `index.html` locally
 2. Run `npx @google/clasp push --force`
-3. Everyone refreshing the URL sees the new version immediately
+3. Done — the URL serves the updated HTML immediately
 
-## CLI Alternative (clasp)
-
-For automation or command-line workflows, use Google's official [clasp CLI](https://github.com/google/clasp):
+## Quick Start (CLI)
 
 ```bash
 # One-time setup
