@@ -7,6 +7,7 @@ description: >
   Trigger proactively whenever someone says "host my HTML", "share a link to my page",
   "give my team a link", wants to update a live page by pasting new HTML, or asks how to
   make an HTML artifact accessible via a permanent URL using Google Apps Script.
+  Supports both UI (manual) and CLI (clasp) workflows.
 ---
 
 # Host HTML via Google Apps Script
@@ -108,3 +109,96 @@ To update what people see:
 | Edit / update HTML | Open project at [script.google.com](https://script.google.com) → `index.html` |
 | Find your URL | Deploy → Manage deployments |
 | Redeploy | Only needed if you change `Code.gs` — not for HTML updates |
+
+---
+
+## CLI Alternative: clasp
+
+For automation or command-line workflows, use Google's official [clasp CLI](https://github.com/google/clasp) instead of the web UI.
+
+### One-Time Setup
+
+1. **Login to clasp** (opens browser for OAuth):
+   ```bash
+   npx @google/clasp login --no-localhost
+   ```
+   After authorizing, copy the redirect URL from your browser and paste it back into the terminal.
+
+2. **Enable the Apps Script API**:
+   Visit https://script.google.com/home/usersettings and toggle **Google Apps Script API** to ON.
+
+### Create a Project
+
+1. **Create project directory with required files**:
+   ```
+   my-project/
+   ├── appsscript.json
+   ├── Code.js
+   └── index.html
+   ```
+
+2. **appsscript.json** (manifest):
+   ```json
+   {
+     "timeZone": "America/Los_Angeles",
+     "dependencies": {},
+     "webapp": {
+       "access": "DOMAIN",
+       "executeAs": "USER_DEPLOYING"
+     },
+     "exceptionLogging": "STACKDRIVER",
+     "runtimeVersion": "V8"
+   }
+   ```
+   > Change `"access": "DOMAIN"` to `"ANYONE"` for public access.
+
+3. **Code.js**:
+   ```javascript
+   function doGet() {
+     return HtmlService.createHtmlOutputFromFile('index')
+       .setTitle('Your Page Title')
+       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+   }
+   ```
+
+4. **index.html**: Your HTML content.
+
+### Deploy
+
+```bash
+cd my-project
+
+# Create the Apps Script project
+npx @google/clasp create-script --type standalone --title "My Page Title"
+
+# Push local files to Google
+npx @google/clasp push --force
+
+# Deploy as web app
+npx @google/clasp create-deployment --description "Initial deployment"
+
+# Get the web app URL
+npx @google/clasp list-deployments
+npx @google/clasp open-web-app <deployment-id>
+```
+
+### Update the Page
+
+```bash
+# Edit index.html locally, then:
+npx @google/clasp push --force
+```
+
+No redeployment needed — the URL serves the updated HTML immediately.
+
+### CLI Quick Reference
+
+| Task | Command |
+|---|---|
+| Login | `npx @google/clasp login --no-localhost` |
+| Create project | `npx @google/clasp create-script --type standalone --title "Name"` |
+| Push changes | `npx @google/clasp push --force` |
+| Deploy | `npx @google/clasp create-deployment --description "desc"` |
+| List deployments | `npx @google/clasp list-deployments` |
+| Open web app | `npx @google/clasp open-web-app <deployment-id>` |
+| Open in editor | `npx @google/clasp open-script` |
