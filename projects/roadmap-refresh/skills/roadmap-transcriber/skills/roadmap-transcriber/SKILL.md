@@ -1,7 +1,7 @@
 ---
 name: roadmap-transcriber
 description: Extract initiatives from planning docs (Google Docs, Slides, Notion), classify by EPDD tier (T1-T4), validate with human review, and write to the Central Roadmap. Use when someone asks to transcribe a roadmap, import a planning doc, extract or classify initiatives, or provides a planning document URL.
-allowed-tools: [Read, mcp__gdocsgusto__fetch, mcp__gdocsgusto__list_tabs, mcp__gdocsgusto__fetch_tab, mcp__gslidesgusto__fetch, mcp__notiongusto__notion-fetch, mcp__notiongusto__notion-create-pages, mcp__notiongusto__notion-update-page, mcp__notiongusto__notion-search, AskUserQuestion]
+allowed-tools: [Read, mcp__gdocsgusto__fetch, mcp__gdocsgusto__list_tabs, mcp__gdocsgusto__fetch_tab, mcp__gslidesgusto__fetch, mcp__notiongusto__notion-fetch, mcp__notiongusto__notion-create-pages, mcp__notiongusto__notion-update-page, mcp__notiongusto__notion-search, mcp__notiongusto__notion-query-data-sources, AskUserQuestion]
 ---
 
 # Roadmap Initiative Transcriber
@@ -22,12 +22,13 @@ Extract, classify, and validate R&D roadmap initiatives from planning documents,
 
 ## Overview
 
-This skill has four phases:
+This skill has five phases:
 
 1. **Ingest** — Read the user's planning source and identify distinct initiatives
 2. **Classify** — Apply Gusto's EPDD launch tier framework (T1–T4) to each initiative
-3. **Extract Supporting Sections** — Pull assumptions, below-the-line items, and risks
-4. **Validate & Confirm** — Present structured output for human review before writing to Notion
+3. **Detect Changes** — Compare against Central Roadmap to flag timeline/priority changes
+4. **Extract Supporting Sections** — Pull risks, headcount needs, and below-the-line items
+5. **Validate & Confirm** — Present structured output for human review before writing to Notion
 
 The user walks away with validated initiatives in the Central Roadmap, plus supporting context in their team's planning page.
 
@@ -154,6 +155,197 @@ When between two tiers, consider:
 - Cross-functional involvement needed
 - Limited Launch vs. GA requirement
 - Technical complexity
+
+---
+
+## Phase 3: Detect Timeline & Priority Changes
+
+Before extracting supporting sections, compare extracted initiatives against the team's existing entries in the Central Roadmap. This populates **Section 1's change table** in the planning template.
+
+### Step 1: Query Existing Initiatives
+
+Query `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca` filtered by the team name to get their current initiatives.
+
+### Step 2: Compare & Detect Changes
+
+**Flag as a significant change if:**
+
+| Change Type | Detection Logic |
+|-------------|----------------|
+| **Timeline slip** | Expected Delivery moved back by 1+ cycle (6+ weeks) |
+| **Timeline pull-in** | Expected Delivery moved up by 1+ cycle |
+| **Deprioritized** | Initiative in Central Roadmap but absent from planning doc, OR explicitly marked as cut/deprioritized |
+| **Scope change** | Significant description changes (reduced scope, expanded scope) |
+| **Status regression** | Status changed from "On Track" → "At Risk" or "Off Track" |
+
+### Step 3: Scan Planning Doc for Explicit Change Mentions
+
+Look for language like:
+- "slipping", "delayed", "pushed to", "moved to"
+- "reprioritized", "deprioritized", "cut", "descoped"
+- "now targeting", "revised timeline"
+- "no longer pursuing", "on hold"
+
+### Step 4: Surface for User Confirmation
+
+```
+[Timeline & Priority Changes Detected]
+
+I found the following changes compared to your current roadmap:
+
+| Initiative Impacted | What Changed | Source |
+|---------------------|--------------|--------|
+| Same-Day Payroll | Delivery slipped Q1 → Q2 | Compared to Central Roadmap |
+| Multi-state Payroll | Deprioritized (not in planning doc) | Inferred from absence |
+| Tax Filing v2 | "Pushed to H2 due to resource constraints" | Explicit mention (slide 7) |
+
+Should I include these in Section 1 of your planning template?
+[ ] Yes, include all
+[ ] Let me edit first
+[ ] Skip this section
+```
+
+### Writing to Notion
+
+Write confirmed changes to the **Section 1 table** in the team's planning page:
+
+| Column | Content |
+|--------|--------|
+| `Initiative Impacted` | Initiative name |
+| `What Changed & Why?` | Change description + reason if stated |
+
+---
+
+## Phase 4: Extract Supporting Sections
+
+Beyond initiatives, extract content for template Sections 3–4.
+
+### Section 3 — Risks
+
+**Extract risks from two sources only:**
+
+1. **Capacity risks from dependencies** — If the planning doc mentions depending on another team, flag as a potential capacity risk
+2. **Explicit risk mentions** — Direct statements about risks, concerns, blockers
+
+**Do NOT heavily infer risks.** If risks aren't obvious, it's okay to leave this section sparse.
+
+**Extraction patterns:**
+- "risk", "concern", "worried about", "might not", "could break"
+- "depends on [team]", "blocked by", "waiting on"
+- "capacity", "bandwidth", "resource constrained"
+
+**For each risk, propose:**
+- **Risk:** Description of the risk
+- **Likelihood:** H / M / L (based on language certainty)
+- **Impact:** H / M / L (based on scope of blast radius)
+- **Mitigation:** Extract if stated, otherwise leave blank
+
+**Leave blank:** `Who needs to decide` — user fills this manually
+
+**Surface for confirmation:**
+
+```
+[Risks Detected]
+
+I found the following risks in your planning materials:
+
+| Risk | Likelihood | Impact | Mitigation | Source |
+|------|------------|--------|------------|--------|
+| Dependency on Platform team not yet committed | M | H | — | "need Platform support" (slide 4) |
+| Q1 timeline aggressive given current velocity | M | M | "Could descope feature X" | Explicit mention (page 2) |
+
+Confirm these before I add them to Section 3?
+[ ] Looks good
+[ ] Let me edit
+[ ] Skip — I'll fill manually
+```
+
+**If no obvious risks found:**
+```
+I didn't find obvious risks in your planning materials. You can:
+[ ] Add risks manually in Notion
+[ ] Tell me about any concerns and I'll add them
+```
+
+### Section 3 — Headcount
+
+After extracting risks, ask the user directly:
+
+```
+[Headcount Check]
+
+Two quick questions for Section 3:
+
+1. **Is incremental headcount required to deliver your plan?**
+   Yes / No — if yes, what roles and how many?
+
+2. **Are there any open or critical roles that need to be filled?**
+   If yes, which roles and by when?
+```
+
+**Write to the Headcount table:**
+
+| Question | Response |
+|----------|----------|
+| Is incremental HC required to deliver your plan? | [User's answer: Yes/No + details] |
+| Which open or critical roles need to be filled, and by when? | [User's answer: Role — date] |
+
+**If planning doc explicitly mentions headcount needs**, pre-fill and confirm:
+```
+I noticed your planning doc mentions needing a senior engineer by June.
+
+Incremental HC required? Yes — 1 Senior Engineer
+Critical roles: Senior Engineer — June 2026
+
+Does this look right?
+```
+
+### Section 4 — Below the Line
+
+**Scan for explicit deprioritization language:**
+- "not doing", "won't pursue", "cutting", "cut"
+- "deprioritized", "deprioritizing", "lower priority"
+- "backlog", "parking lot", "ice box"
+- "not this half", "not this quarter", "pushing out"
+- "below the line", "stretch only"
+
+**Do NOT include:**
+- Items that are simply lower priority but still planned
+- Stretch goals that might still happen
+- Items below a "Line of Confidence" (these are stretch, not cut)
+
+**For each item found, extract:**
+- **Item:** Name/description
+- **Why deprioritized:** Reason if stated, otherwise leave blank
+- **Revisit target:** Date/quarter if mentioned in planning materials, otherwise leave blank
+
+**Surface for confirmation:**
+
+```
+[Below the Line Items Detected]
+
+I found items that appear to be explicitly deprioritized:
+
+| Item | Why deprioritized | Revisit target | Source |
+|------|-------------------|----------------|--------|
+| Contractor payments v2 | "Resource constraints" | Q2 FY27 | "pushing to Q2" (slide 8) |
+| Multi-currency support | — | — | "not pursuing this half" (page 3) |
+| Mobile app refresh | "Focusing on web first" | — | "deprioritized" (slide 5) |
+
+Should I flag these as "below the line" items for this planning period?
+[ ] Yes, include all
+[ ] Let me edit first
+[ ] Skip — I'll fill manually
+```
+
+**If no explicit below-the-line items found:**
+```
+I didn't find items explicitly marked as deprioritized or cut.
+
+Is there anything your team is NOT doing this half that you'd like to document?
+[ ] Add items now
+[ ] Skip — I'll fill manually later
+```
 
 ---
 
@@ -332,74 +524,7 @@ Reason: Source says "we're currently building" (slide 5)
 
 ---
 
-## Phase 3: Extract Supporting Sections
-
-Beyond initiatives, extract content for template Sections 3–5.
-
-### Section 3 — Key Assumptions & Headcount
-
-**Extract if present:**
-- "assuming...", "if...", "depends on..."
-- Headcount, hiring, backfill references
-- Partner or vendor dependencies
-
-**If not found, prompt:**
-```
-[Section 3 - Key Assumptions]
-I couldn't find explicit assumptions. Please add:
-- What has to be true for this plan to work?
-- Headcount assumptions?
-- Partner decisions or external dependencies?
-
-[Headcount]
-- Incremental HC required? Yes / No
-- Critical roles: [Role — target date]
-```
-
-### Section 4 — Below the Line
-
-**Extract if present:**
-- "not this half", "deprioritized", "parking lot"
-- Items explicitly cut or deferred
-
-**Also capture from source:**
-- Items below "Line of Confidence" dividers (stretch goals)
-- Note these separately from explicitly deprioritized items
-
-**If not found, prompt:**
-```
-[Section 4 - Below the Line]
-What is your team NOT doing in the next 6 months?
-
-| Item | Why deprioritized | Revisit when? |
-|------|-------------------|---------------|
-| [Please add] | | |
-```
-
-### Section 5 — Risks & Escalations
-
-**Extract if present:**
-- "risk", "concern", "might not", "could break"
-- Leadership decision needs
-- Resource conflicts
-
-**If not found, infer and prompt:**
-```
-[Section 5 - Risks & Escalations]
-I identified potential risks. Please confirm or add:
-
-| Risk | Likelihood | Impact | Who decides? |
-|------|------------|--------|--------------|
-| [Inferred: X team dependency not committed] | M | H | [?] |
-| [Add others] | | | |
-
-Note: Cross-team dependencies go in Section 2. This section is for 
-broader risks that could break your plan.
-```
-
----
-
-## Phase 4: Validate & Confirm
+## Phase 5: Validate & Confirm
 
 ### Output Format
 
@@ -433,24 +558,33 @@ experience, eligible for Limited Launch. [confidence: medium — could be T2 if 
 
 ---
 
-### Section 3: Key Assumptions
-[Extracted or prompts]
+### Section 1: Timeline & Priority Changes
+
+| Initiative Impacted | What Changed & Why? |
+|---------------------|---------------------|
+| [Name] | [Change description] |
+
+---
+
+### Section 3: Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| [Risk description] | H/M/L | H/M/L | [If stated] |
 
 **Headcount:**
-[Extracted or prompts]
+| Question | Response |
+|----------|----------|
+| Incremental HC required? | [Yes/No + details] |
+| Critical roles to fill? | [Role — date] |
 
 ---
 
 ### Section 4: Below the Line
-[Extracted items]
 
-**Stretch Goals (below Line of Confidence):**
-[Items from source marked as stretch]
-
----
-
-### Section 5: Risks & Escalations
-[Extracted or inferred]
+| Item | Why deprioritized | Revisit target |
+|------|-------------------|----------------|
+| [Item name] | [Reason] | [Date if stated] |
 
 ---
 
@@ -459,8 +593,7 @@ experience, eligible for Limited Launch. [confidence: medium — could be T2 if 
 1. [ ] DRI not found for Initiative 2
 2. [ ] Initiative 3 matches existing — update or new?
 3. [ ] Timing ambiguous for Initiative 4 — confirm Q1 vs June
-4. [ ] Section 4 not found — please add deprioritized items
-5. [ ] Tier uncertain for Initiative 5 — T2 or T3?
+4. [ ] Tier uncertain for Initiative 5 — T2 or T3?
 
 ---
 
@@ -477,7 +610,7 @@ After presenting:
 > 1. Do the tier classifications look right?
 > 2. Any initiatives I missed or shouldn't include?
 > 3. For items marked TBD — who should own these?
-> 4. Are Sections 3–5 complete?
+> 4. Are the timeline changes, risks, and below-the-line items accurate?
 >
 > Once confirmed, I'll write the initiatives to the Central Roadmap and 
 > the supporting sections to your team's planning page.
@@ -486,9 +619,9 @@ After presenting:
 
 ## Writing to Notion
 
-Once confirmed, write to the Central Roadmap database.
+Once confirmed, write to the Central Roadmap database and team planning page.
 
-### Database Schema Mapping
+### Central Roadmap Database Schema Mapping
 
 | Template Field | Notion Property | Type |
 |----------------|-----------------|------|
@@ -503,6 +636,17 @@ Once confirmed, write to the Central Roadmap database.
 | Timing notes | `Date / Timing Notes` | text |
 | Timing type | `Timing Type` | select |
 | Workstream | `Workstream` | select |
+
+### Team Planning Page Sections
+
+Write supporting sections to the team's planning page (copy of the template):
+
+| Section | Table | Columns |
+|---------|-------|--------|
+| Section 1 | Changes table | `Initiative Impacted`, `What Changed & Why?` |
+| Section 3 | Risks table | `Risk`, `Likelihood`, `Impact`, `Mitigation` (leave `Who needs to decide` blank) |
+| Section 3 | Headcount table | Question/Response rows |
+| Section 4 | Below the Line table | `Item`, `Why deprioritized`, `Revisit target` |
 
 ### Company Priority — Downstream Decision
 
@@ -561,7 +705,11 @@ Use `mcp__notiongusto__notion-create-pages` with:
 
 **Sparse sources:** If detail is light, ask for context rather than guessing.
 
-**Items below Line of Confidence:** Include in output, flag as stretch goals, still classify by tier.
+**Items below Line of Confidence:** Include in output, flag as stretch goals, still classify by tier. Do NOT include these in Section 4 (Below the Line) — they are stretch, not deprioritized.
 
 **Tier 4 items:** These may not need Central Roadmap entries. Ask:
 > "I found [X] Tier 4 items (small fixes). These typically don't go in the Central Roadmap. Should I include them or skip?"
+
+**No risks found:** That's okay. Don't force risks where none exist. Offer to skip or let user add manually.
+
+**No below-the-line items found:** That's okay. Some teams may have clean prioritization. Offer to skip or let user add manually.
