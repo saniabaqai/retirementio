@@ -147,43 +147,54 @@ Apply `confidence_signals` to each potential dependency:
 
 #### Present All Dependencies & Ask for Exceptions
 
-Combine explicit dependencies (from Step 1 + Step 2) with intelligence-detected dependencies (from detection layers above) into a single unified table grouped by source. The default is that **all surfaced dependencies will be logged** — the user only needs to flag what's wrong.
+Combine explicit dependencies (from Step 1 + Step 2) with intelligence-detected dependencies (from detection layers above) into **two clearly separated sections** so the user knows which ones came directly from their artifacts vs. which ones we identified using intelligence. The default is that **all surfaced dependencies will be logged** — the user only needs to flag what's wrong.
 
 Present like this:
 
-> "Here are the **[N] dependencies** I found for [Team Name] Q4:
+> "Here are the **[N] dependencies** I found for [Team Name] this quarter. I've split them into two groups so you can see exactly where each one came from:
 >
-> **From your planning doc ([X] found)**
+> ---
 >
-> | # | Dependency On | Initiative | Type | Notes |
+> **Dependencies from your docs and sources ([X] found)**
+> _These were explicitly mentioned in your planning doc, Slack threads, or other materials you shared._
+>
+> | # | Dependency On | Initiative | Type | Where found |
 > |---|---|---|---|---|
-> | 1 | [Team] | [Initiative] | Build | [brief context] |
-> | 2 | [Team] | [Initiative] | Partner | [brief context] |
+> | 1 | [Team] | [Initiative] | Build | Planning doc — "depends on Risk for fraud review" |
+> | 2 | [Team] | [Initiative] | Partner | Planning doc — listed under "Cross-team needs" |
+> | 3 | [Team] | [Initiative] | Build | Slack #channel — discussed on [date] |
 >
-> **From Slack / additional sources ([Y] found)**
+> These are your team's own words — I just pulled them together.
 >
-> | # | Dependency On | Initiative | Type | Notes |
+> ---
+>
+> **Dependencies we identified ([Y] found)**
+> _These weren't explicitly called out in your docs, but our analysis flagged them based on what we know about how teams at Gusto depend on each other. Review these more carefully — some may not apply._
+>
+> | # | Dependency On | Initiative | Why flagged | Confidence |
 > |---|---|---|---|---|
-> | 3 | [Team] | [Initiative] | Build | [source context] |
+> | 4 | Payments | [Initiative] | Your initiative mentions "payment processing" and "ACH" — Payments owns this infrastructure. Business Money → Payments is also one of the most common pairings historically (5 asks in FY26). | High |
+> | 5 | Mobile Core | [Initiative] | Your initiative describes a customer-facing feature — teams with similar initiatives have historically needed mobile parity. | Medium |
+> | 6 | Risk | [Initiative] | Any initiative involving money movement typically needs Risk review. Risk + Payments often appear as co-dependencies. | Medium-High |
 >
-> **Potential dependencies from historical patterns ([Z] found)**
->
-> | # | Dependency On | Initiative | Confidence | Notes |
-> |---|---|---|---|---|
-> | 4 | [Team] | [Initiative] | Medium-High | [why flagged + capacity warning if relevant] |
+> **How we identified these:** We cross-referenced your initiatives against historical dependency data from 1,000+ asks in FY26 — looking at which teams commonly depend on each other, what keywords signal specific team involvement, and what types of work typically require cross-team support.
 >
 > **Risk warnings:**
-> - [Team]: [risk context, e.g., "50% commit rate — engage early"]
-> - [Team]: [risk context, e.g., "Play Store blocker by 5/31"]
+> - [Team]: [risk context, e.g., "50% commit rate in FY26 — recommend engaging early"]
+> - [Team]: [risk context, e.g., "highest decline rate among major teams — keep asks well-scoped"]
 >
-> **I'll log all of these to the Dependency Tracker unless you tell me otherwise.** Just let me know:
+> ---
+>
+> **I'll log all [N] to the Dependency Tracker unless you tell me otherwise.** The ones from your docs are likely solid. For the ones we identified, take a closer look and let me know:
 > - Any to **remove** (not actually a dependency)
 > - Any to **modify** (wrong team, wrong description, etc.)
 > - Any **missing** that I didn't catch
 >
 > Otherwise we'll move on to collecting details for each one."
 
-This "assume correct, flag exceptions" approach minimizes friction. Most surfaced dependencies are accurate, so teams only need to speak up about what's wrong rather than confirming each one individually.
+The key principle: **be transparent about certainty.** Dependencies from the team's own docs are high-certainty — the team already knows about them. Dependencies we identified are suggestions — they may be accurate, but the team should validate them. The "Why flagged" column gives specific reasoning so the team can quickly judge whether each one applies.
+
+This "assume correct, flag exceptions" approach minimizes friction while giving teams the context to make informed decisions about the AI-surfaced ones.
 
 **Capacity warnings** — when a dependency targets a capacity-constrained team, include a brief note in the table or risk warnings section:
 
@@ -279,6 +290,7 @@ Once the user has confirmed all dependencies and their details:
 - **Efficient**: Don't ask unnecessary questions. If the intelligence data gives us a strong signal, suggest it and move on unless the user objects.
 - **Default to action**: Assume surfaced dependencies are correct and will be logged. The user only needs to flag exceptions — removals, modifications, or additions. This minimizes friction and keeps the process moving.
 - **Biased toward fewer, higher-quality dependencies**: The old tracker failed because it tracked too much. Focus on the dependencies that actually matter — the ones that would block or significantly delay an initiative.
+- **Transparent about sourcing**: Always make it clear which dependencies came from the team's own docs vs. which were AI-identified. Teams should trust the doc-sourced ones and scrutinize the AI-surfaced ones.
 - **Transparent about capacity**: When historical data suggests a dependency is at risk of being declined or deferred, share that context. Teams appreciate knowing this upfront so they can engage earlier or scope differently.
 - **Actionable, not alarming**: Capacity warnings should be framed as "here's how to increase your chances" not "this probably won't work." Suggest concrete next steps (engage early, scope small, route through a different team).
 
