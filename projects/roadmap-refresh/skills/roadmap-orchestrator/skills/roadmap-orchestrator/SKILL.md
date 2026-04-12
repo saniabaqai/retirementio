@@ -20,25 +20,51 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 
 ### Step 1: Transcribe Initiatives (roadmap-transcriber)
 
+#### 1a. Ingest & Extract
+
 - Ingest the planning docs using the appropriate MCP tool.
 - Extract all initiatives mentioned across the doc, organized by pod/sub-team if applicable.
-- Present a **numbered list** of everything found:
+- For each initiative, identify its **EPDD tier** if mentioned in the doc (Tier 1, Tier 2, Tier 3, or unspecified). Look for explicit tier labels, priority rankings, or language like "top priority", "must-do", "stretch goal", etc. to infer tier.
 
-  > "I found **[N] initiatives** across your planning doc. The Central Roadmap is meant for your team's top priorities — not every single initiative. Here's everything I found:
+#### 1b. Check Central Roadmap
+
+- Query the **Central Roadmap** Notion database (`collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`) filtered by the user's team name.
+- Identify which initiatives are **already in the roadmap** so we don't recommend duplicates.
+- Store as `existing_roadmap_entries`.
+
+#### 1c. Recommend & Present
+
+- Build a **recommended** set: initiatives classified as **Tier 1 or Tier 2** that are **not already in the Central Roadmap**.
+- Present the full list, grouped by pod/sub-team, with tier and recommendation status clearly marked:
+
+  > "I found **[N] initiatives** across your planning doc. Based on EPDD tier classification and what's already in the Central Roadmap, here's my recommendation:
   >
   > **[Pod/Sub-team A]**
-  > 1. [Initiative name] — [one-line summary]
-  > 2. [Initiative name] — [one-line summary]
+  > 1. ⭐ [Initiative name] — [one-line summary] `Tier 1`
+  > 2. ⭐ [Initiative name] — [one-line summary] `Tier 2`
+  > 3. [Initiative name] — [one-line summary] `Tier 3`
   >
   > **[Pod/Sub-team B]**
-  > 3. [Initiative name] — [one-line summary]
-  > 4. [Initiative name] — [one-line summary]
+  > 4. ⭐ [Initiative name] — [one-line summary] `Tier 1`
+  > 5. [Initiative name] — [one-line summary] _(already in Central Roadmap)_
+  > 6. [Initiative name] — [one-line summary] `Tier 2`
   > ...
   >
-  > **Which are the top 5–7 that should go into the Central Roadmap?** Just give me the numbers (e.g., `1, 5, 9, 13, 22`)."
+  > ⭐ = **Recommended** (Tier 1 or 2, not already in the roadmap)
+  >
+  > **I'd suggest adding [recommended count] initiatives (#[numbers]).** Want to go with these, or adjust? Just give me the numbers (e.g., `1, 2, 4, 6`)."
 
-- Let the user select by number — no need to retype initiative names.
-- If they select more or fewer than 5–7, that's fine. The guidance is a suggestion, not a hard limit.
+- **Tier classification rules:**
+  - If the doc explicitly labels tiers → use those.
+  - If the doc uses priority language (P0/P1, "must-do", "critical") → map to tiers: P0/must-do/critical = Tier 1, P1/high-priority = Tier 2, everything else = Tier 3.
+  - If the doc has no tier/priority signals → mark as `unclassified` and note: "I couldn't determine the tier for these — you'll know best which are top priorities."
+  - Items marked as "already in Central Roadmap" are shown for awareness but excluded from the recommendation.
+
+- Let the user confirm, adjust, add, or remove by number.
+- If they accept the recommendation as-is, great. If they override, respect their choices without pushback.
+
+#### 1d. Transcribe
+
 - Once confirmed, hand off to the **roadmap-transcriber** skill with the selected initiatives:
   - Classify by EPDD tier
   - Extract details
@@ -118,9 +144,11 @@ The orchestrator maintains context across steps by tracking:
 |-----|-------------|--------|
 | `team_name` | The team running the refresh | Step 0 |
 | `planning_doc_urls` | Original source documents | Step 0 |
-| `all_extracted_initiatives` | Every initiative found in the planning doc | Step 1 |
-| `selected_initiatives` | The top 5–7 chosen for the Central Roadmap | Step 1 |
-| `confirmed_initiatives` | Notion page URLs from transcription | Step 1 |
+| `all_extracted_initiatives` | Every initiative found in the planning doc (with tier classification) | Step 1a |
+| `existing_roadmap_entries` | Initiatives already in the Central Roadmap for this team | Step 1b |
+| `recommended_initiatives` | Tier 1 & 2 initiatives not already in the roadmap | Step 1c |
+| `selected_initiatives` | The final set chosen for the Central Roadmap (after user confirms/adjusts) | Step 1c |
+| `confirmed_initiatives` | Notion page URLs from transcription | Step 1d |
 | `logged_dependencies` | Notion page URLs from dependency logging | Step 2 |
 
 If the user needs to pause and resume, the orchestrator should be able to pick up from where they left off based on what data has been collected.
@@ -132,6 +160,7 @@ If the user needs to pause and resume, the orchestrator should be able to pick u
 - Friendly and structured — the user should always know where they are in the process.
 - Show progress: "Step 1 of 2: Transcribing initiatives" / "Step 2 of 2: Dependencies"
 - Don't overwhelm — each step is its own conversation, the orchestrator just bridges them.
+- The recommendation should feel like a helpful suggestion, not a mandate. Make it easy to accept or adjust.
 - The feedback ask should feel casual and optional, not like a required survey.
 
 ---
@@ -154,5 +183,7 @@ If the user needs to pause and resume, the orchestrator should be able to pick u
 - **User selects more than 7 initiatives**: That's fine. The 5–7 guidance is a suggestion, not a hard limit. Some teams have more top priorities.
 - **User selects fewer than 5**: Also fine. Don't push back.
 - **User wants to add an initiative not in the list**: Allow it. They can describe it and it gets added to the selected list.
+- **No tier information in the doc**: Mark initiatives as `unclassified`, explain that tier couldn't be determined, and ask the user which are their top priorities. Don't guess tiers.
+- **All initiatives already in the roadmap**: Let the user know and ask if they want to update existing entries or add new ones not in the doc.
 - **User gives critical feedback**: Post it as-is. Don't editorialize or soften. The team needs honest signal.
 - **User gives feedback about a specific step**: Include which step they're referring to in the Slack post so the team has context.
