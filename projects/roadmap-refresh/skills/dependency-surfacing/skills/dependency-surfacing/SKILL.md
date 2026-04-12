@@ -17,6 +17,20 @@ It can be run two ways:
 
 **Note: This skill is optional.** If you'd prefer to add your dependencies directly, you can do so manually in the [Dependency Tracker](https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143). Same goes for initiatives — they can be added directly to the [Central Roadmap](https://www.notion.so/2a6a5c2fc24e4e99b37ddf1fb255d4ca). This skill is here to help surface dependencies you might not have thought of and speed up the logging process, but it's not required.
 
+## What Is (and Isn't) a Dependency
+
+Use this guiding principle when scanning, surfacing, and classifying dependencies:
+
+**IS a dependency:**
+- **Known work required from another team** to achieve a project on the roadmap. If it would meaningfully impact your goals if it's NOT done, it's a dependency.
+- Cross-team and external only: App teams ↔ Platform teams, R&D ↔ Non-R&D (CX, GTM, L&C), etc.
+
+**Is NOT a dependency:**
+- **Guidance or advice** from a supporting function (legal, privacy, security) or a platform team whose components you're using — if there's no known work to speak of, assume it'll be fulfilled through the normal product development process.
+- **Intrateam dependencies** — work between pods within the same team. These should be managed by the team directly.
+
+When in doubt, apply the mental model: _Is there actual work another team needs to do, or is it just coordination/consultation that happens naturally?_ Only the former is a dependency.
+
 ## Status Lifecycle
 
 This skill is responsible for creating dependencies with the initial **"Not Started"** status. The full lifecycle:
@@ -79,6 +93,8 @@ Read the original planning documents and confirmed initiative details to find an
 - Section headers like "Dependencies", "Cross-team needs", "Platform asks"
 - The "Teams involved" or "Partners" fields from initiative descriptions
 
+**Apply the dependency definition:** For each candidate, check — is this known work required from another team, or just guidance/advice/coordination? Only include the former.
+
 Compile a list of any dependencies found, noting:
 - Which initiative they relate to
 - Which team is mentioned as the dependency
@@ -115,6 +131,7 @@ Using the confirmed initiatives, apply the following detection layers from `depe
 For each initiative description, scan for keywords from `domain_triggers`. When keywords match a receiving team:
 - Check if the requesting team is different from the matched receiving team
 - Check if the requesting team owns that domain (if so, it's not a dependency)
+- **Check if the match implies known work or just usage/consultation** — e.g., "uses the Payments API" is not a dependency if there's no new work needed from Payments; "needs Payments to build a new endpoint" is.
 - Score based on number of keyword matches
 - Note any capacity warnings from `domain_triggers[team].note`
 
@@ -142,6 +159,7 @@ Apply `confidence_signals` to each potential dependency:
 - Boost for each high_confidence signal that matches
 - Reduce for each low_confidence signal that matches
 - Filter out any matches that hit `anti_patterns`
+- **Additionally filter out anything that doesn't meet the dependency definition** — if the surfaced item is guidance/advice/consultation with no known work required, it's not a dependency regardless of confidence score.
 
 **Only surface dependencies at medium confidence or above.**
 
@@ -151,7 +169,7 @@ Combine explicit dependencies (from Step 1 + Step 2) with intelligence-detected 
 
 Present like this:
 
-> "Here are the **[N] dependencies** I found for [Team Name] this quarter. I've split them into two groups so you can see exactly where each one came from:
+> "Here are the **[N] dependencies** I found for [Team Name]. A reminder: dependencies are **known work required from another team** — not just coordination or advice. I've split them into two groups so you can see where each came from:
 >
 > ---
 >
@@ -186,7 +204,7 @@ Present like this:
 > ---
 >
 > **I'll log all [N] to the Dependency Tracker unless you tell me otherwise.** The ones from your docs are likely solid. For the ones we identified, take a closer look and let me know:
-> - Any to **remove** (not actually a dependency)
+> - Any to **remove** (not actually a dependency — e.g., just guidance/advice, no actual work needed)
 > - Any to **modify** (wrong team, wrong description, etc.)
 > - Any **missing** that I didn't catch
 >
@@ -320,7 +338,7 @@ If called standalone, after showing the confirmation:
 - **Opinionated but flexible**: Pre-populate and suggest where possible, but always let the user override.
 - **Efficient**: Don't ask unnecessary questions. If the intelligence data gives us a strong signal, suggest it and move on unless the user objects.
 - **Default to action**: Assume surfaced dependencies are correct and will be logged. The user only needs to flag exceptions — removals, modifications, or additions. This minimizes friction and keeps the process moving.
-- **Biased toward fewer, higher-quality dependencies**: The old tracker failed because it tracked too much. Focus on the dependencies that actually matter — the ones that would block or significantly delay an initiative.
+- **Biased toward fewer, higher-quality dependencies**: Focus on dependencies that actually matter — known work another team needs to do that would block or significantly delay an initiative. Don't log guidance, advice, or routine consultation as dependencies.
 - **Transparent about sourcing**: Always make it clear which dependencies came from the team's own docs vs. which were AI-identified. Teams should trust the doc-sourced ones and scrutinize the AI-surfaced ones.
 - **Transparent about capacity**: When historical data suggests a dependency is at risk of being declined or deferred, share that context. Teams appreciate knowing this upfront so they can engage earlier or scope differently.
 - **Actionable, not alarming**: Capacity warnings should be framed as "here's how to increase your chances" not "this probably won't work." Suggest concrete next steps (engage early, scope small, route through a different team).
@@ -343,3 +361,4 @@ If called standalone, after showing the confirmation:
 - **All dependencies target capacity-constrained teams**: If every surfaced dependency is flagged as at-risk, don't overwhelm with warnings. Summarize once: "A few of these target teams that were capacity-constrained last fiscal year. We'd recommend reaching out early to those teams to discuss scope."
 - **Standalone with no planning doc**: If the user doesn't have a planning doc but knows their initiatives, skip the doc scan and go straight to asking about known dependencies + running the intelligence layers against their initiative descriptions.
 - **Standalone with no initiatives in the Central Roadmap**: Work from the planning doc alone. Extract initiative names and descriptions from the doc and use those as the basis for dependency detection. Note that the Related Initiative field will be empty when logging to the tracker.
+- **Surfaced item is guidance/advice, not work**: If a detected dependency is really just "consult with Legal" or "use Platform's existing API" with no new work needed, filter it out. If it slips through and the user flags it, remove it and note: "Good call — that's more coordination than a dependency."
