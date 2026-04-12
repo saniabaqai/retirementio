@@ -843,7 +843,7 @@
     ],
     "low_confidence": [
       "Only a single generic keyword matches (e.g., 'mobile' without specifying native app needs)",
-      "The requesting and receiving teams are in the same group (may resolve internally)",
+      "The requesting and receiving teams are pods within the same team (e.g., Payroll Setup → Payroll Delivery) — these are usually handled internally without formal tracking",
       "The matched keyword appears in a 'below the line' or deprioritized context",
       "The pairing has no historical precedent in team_pairings",
       "The ask matches an AI/Gus recipe pattern to an app team (high decline risk)",
@@ -871,8 +871,8 @@
         "example": "Developer tooling upgrades typically don't create cross-team dependencies unless they change shared interfaces"
       },
       {
-        "pattern": "Same-group teams that share a direct reporting line",
-        "example": "Payroll Setup depending on Payroll Delivery is often handled within the Pay Group without formal dependency tracking"
+        "pattern": "Pods within the same team that share a direct reporting line",
+        "example": "Payroll Setup depending on Payroll Delivery is handled within the Payroll team without formal dependency tracking. However, Business Money depending on Payments IS a real dependency even though both are in the Money Group — they have separate quartets and capacity. Always track cross-team dependencies, even within the same group."
       },
       {
         "pattern": "CX support or training requests",
