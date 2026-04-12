@@ -282,6 +282,37 @@ Once the user has confirmed all dependencies and their details:
    >
    > You can view the full tracker here: https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143"
 
+### Step 6: Feedback (standalone only)
+
+**Skip this step entirely if called from the orchestrator** — the orchestrator handles feedback in its own Step 4 to avoid asking twice.
+
+If called standalone, after showing the confirmation:
+
+> "One last thing — we're still improving this tool and would love your feedback. How was the experience? Anything that was confusing, too slow, missing, or that worked really well? (Totally optional, but super helpful.)"
+
+**Wait for the user's response.** If they provide feedback:
+
+1. Post it to the **#temp-6mo-plan-and-roadmap** Slack channel using `mcp__slackgustoofficialmcp__slack_send_message`:
+
+   > **#agent-feedback — [Team Name] (dependency-surfacing)**
+   >
+   > **Who:** [user's name if known, otherwise "a PM"]
+   > **Team:** [team_name]
+   > **What they did:** [brief summary — e.g., "Surfaced and logged 5 dependencies for 8 initiatives"]
+   >
+   > **Feedback:**
+   > [user's feedback, quoted verbatim]
+   >
+   > cc @Danielle Barnes @Zach Fricke
+
+   - Use `mcp__slackgustoofficialmcp__slack_search_users` to find Danielle Barnes and Zach Fricke's Slack user IDs so they get properly tagged/notified.
+
+2. Thank the user:
+   > "Thanks! Shared your feedback with the team. You're all set."
+
+**If the user declines or says nothing useful**, don't push. Just close with:
+> "No worries! You're all set. Reach out in #temp-6mo-plan-and-roadmap if anything comes up later."
+
 ## Tone & Approach
 
 - **Conversational, not bureaucratic**: This should feel like a helpful planning conversation, not a form-filling exercise.
