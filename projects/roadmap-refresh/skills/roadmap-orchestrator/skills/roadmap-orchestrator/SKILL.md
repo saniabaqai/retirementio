@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the **single entry point** for the roadmap refresh workflow. It runs sequentially through steps, passing context between them, and is designed for a single person (usually a PM) running it for their team.
+This is the **single entry point** for the 6-month Roadmap Refresh workflow. It runs sequentially through steps, passing context between them, and is designed for a single person (usually a PM) running it for their team.
 
 **Trigger phrases:** "roadmap refresh", "start planning", "refresh my roadmap", `/roadmap-refresh`
 
@@ -13,7 +13,7 @@ This is the **single entry point** for the roadmap refresh workflow. It runs seq
 ### Step 0: Welcome & Setup
 
 - Greet the user and explain the process:
-  > "This will walk you through two things: (1) transcribing your planning docs into the Central Roadmap, and (2) identifying and logging cross-team dependencies."
+  > "Welcome to the 6-month Roadmap Refresh! This will walk you through two things: (1) transcribing your existing planning docs into the Central Roadmap, and (2) identifying and logging cross-team dependencies."
 - Ask: **"Which team are you doing this for?"** — validate against `team-registry.json`
 - Ask: **"Do you have your planning docs ready to share? (Google Docs, Slides, or Notion links)"**
 - Store: `team_name`, `planning_doc_urls`
