@@ -20,10 +20,27 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 
 ### Step 1: Transcribe Initiatives (roadmap-transcriber)
 
-- Hand off to the **roadmap-transcriber** skill with the planning doc URLs.
-- The transcriber will:
-  - Ingest docs
-  - Classify initiatives by EPDD tier
+- Ingest the planning docs using the appropriate MCP tool.
+- Extract all initiatives mentioned across the doc, organized by pod/sub-team if applicable.
+- Present a **numbered list** of everything found:
+
+  > "I found **[N] initiatives** across your planning doc. The Central Roadmap is meant for your team's top priorities — not every single initiative. Here's everything I found:
+  >
+  > **[Pod/Sub-team A]**
+  > 1. [Initiative name] — [one-line summary]
+  > 2. [Initiative name] — [one-line summary]
+  >
+  > **[Pod/Sub-team B]**
+  > 3. [Initiative name] — [one-line summary]
+  > 4. [Initiative name] — [one-line summary]
+  > ...
+  >
+  > **Which are the top 5–7 that should go into the Central Roadmap?** Just give me the numbers (e.g., `1, 5, 9, 13, 22`)."
+
+- Let the user select by number — no need to retype initiative names.
+- If they select more or fewer than 5–7, that's fine. The guidance is a suggestion, not a hard limit.
+- Once confirmed, hand off to the **roadmap-transcriber** skill with the selected initiatives:
+  - Classify by EPDD tier
   - Extract details
   - Validate with user
   - Write to Central Roadmap
@@ -31,10 +48,13 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 - Transition message:
   > "Great, your initiatives are in the Central Roadmap. Now let's look at dependencies."
 
+**Important:** Even though only the selected initiatives go into the Central Roadmap, **all extracted initiatives** (not just the selected ones) should be passed to Step 2 for dependency surfacing. A lower-priority initiative can still have cross-team dependencies that need tracking.
+
 ### Step 2: Surface & Log Dependencies (dependency-surfacing)
 
 - Hand off to the **dependency-surfacing** skill with:
-  - Confirmed initiative Notion page URLs (from Step 1)
+  - **All extracted initiatives** from the planning doc (not just the selected top 5–7)
+  - Confirmed initiative Notion page URLs (from Step 1) — for linking dependencies to roadmap entries where applicable
   - Original planning doc URLs (from Step 0)
   - Team name (from Step 0)
 - The surfacing skill will:
@@ -98,6 +118,8 @@ The orchestrator maintains context across steps by tracking:
 |-----|-------------|--------|
 | `team_name` | The team running the refresh | Step 0 |
 | `planning_doc_urls` | Original source documents | Step 0 |
+| `all_extracted_initiatives` | Every initiative found in the planning doc | Step 1 |
+| `selected_initiatives` | The top 5–7 chosen for the Central Roadmap | Step 1 |
 | `confirmed_initiatives` | Notion page URLs from transcription | Step 1 |
 | `logged_dependencies` | Notion page URLs from dependency logging | Step 2 |
 
@@ -129,5 +151,8 @@ If the user needs to pause and resume, the orchestrator should be able to pick u
 - **User wants to only do dependencies** (Step 2): Allow it. Same as above.
 - **User's team is not in `team-registry.json`**: Warn but don't block. Let them proceed and note the team name manually.
 - **Session interrupted**: The orchestrator should recognize partial state. If initiatives exist but no dependencies, offer to resume at Step 2.
+- **User selects more than 7 initiatives**: That's fine. The 5–7 guidance is a suggestion, not a hard limit. Some teams have more top priorities.
+- **User selects fewer than 5**: Also fine. Don't push back.
+- **User wants to add an initiative not in the list**: Allow it. They can describe it and it gets added to the selected list.
 - **User gives critical feedback**: Post it as-is. Don't editorialize or soften. The team needs honest signal.
 - **User gives feedback about a specific step**: Include which step they're referring to in the Slack post so the team has context.
