@@ -24,7 +24,7 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 
 - Ingest the planning docs using the appropriate MCP tool.
 - Extract all initiatives mentioned across the doc, organized by pod/sub-team if applicable.
-- For each initiative, classify its **EPDD tier** using the official EPDD Product Launch Tier Framework (defined in the roadmap-transcriber skill):
+- For each initiative, classify its **R&D tier** using the official R&D Product Launch Tier Framework (defined in the roadmap-transcriber skill):
   - **Tier 1 — Major Product Launch**: MVP of a new product or fundamental workflow change. Requires GA Launch.
   - **Tier 2 — Feature Launch**: New feature to an existing product or sizable enhancement. Requires GA Launch.
   - **Tier 3 — Feature Enhancement**: Enhancements, UX improvements, performance work. Eligible for Limited Launch.
@@ -42,7 +42,7 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 - Build a **recommended** set: initiatives classified as **Tier 1 or Tier 2** that are **not already in the Central Roadmap**.
 - Present the full list, grouped by pod/sub-team, with tier and recommendation status clearly marked:
 
-  > "I found **[N] initiatives** across your planning doc. I've classified each by EPDD tier and checked what's already in the Central Roadmap. Here's my recommendation:
+  > "I found **[N] initiatives** across your planning doc. I've classified each by R&D tier and checked what's already in the Central Roadmap. Here's my recommendation:
   >
   > **[Pod/Sub-team A]**
   > 1. ⭐ [Initiative name] — [one-line summary] `Tier 1`
@@ -57,7 +57,7 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
   >
   > ⭐ = **Recommended** (Tier 1 or 2, not already in the roadmap)
   >
-  > _Tiers are based on the EPDD Product Launch Tier Framework — ask me if you want details on how they're determined._
+  > _Tiers are based on the R&D Product Launch Tier Framework — ask me if you want details on how they're determined._
 
 - **If the recommended count is 5–7**, present it straightforwardly:
   > "**I'd suggest adding these [N] initiatives (#[numbers]).** Want to go with these, or adjust? Just give me the numbers (e.g., `1, 2, 4, 6`)."
@@ -68,7 +68,7 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 - **If the recommended count is under 5**, present as normal — some teams simply have fewer top priorities this cycle.
 
 - **If the user asks how tiers are determined**, explain the framework:
-  > "Tiers are based on the EPDD Product Launch Tier Framework:
+  > "Tiers are based on the R&D Product Launch Tier Framework:
   > - **Tier 1** — Major Product Launch: MVP of a new product or a fundamental change to an existing workflow. Requires GA Launch.
   > - **Tier 2** — Feature Launch: A new feature added to an existing product, or a sizable enhancement. Requires GA Launch.
   > - **Tier 3** — Feature Enhancement: Enhancements, UX improvements, performance. Eligible for Limited Launch.
@@ -82,7 +82,7 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
 #### 1d. Transcribe
 
 - Once confirmed, hand off to the **roadmap-transcriber** skill with the selected initiatives:
-  - Classify by EPDD tier
+  - Classify by R&D tier
   - Extract details
   - Validate with user
   - Write to Central Roadmap
@@ -187,7 +187,7 @@ If the user needs to pause and resume, the orchestrator should be able to pick u
 - **Fiscal Calendar:** `projects/roadmap-refresh/data/fiscal-calendar.json`
 - **Central Roadmap (Notion):** `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`
 - **Dependency Tracker (Notion):** `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
-- **EPDD Tier Framework:** Defined in the roadmap-transcriber skill (`projects/roadmap-refresh/skills/roadmap-transcriber/skills/roadmap-transcriber/SKILL.md`)
+- **R&D Tier Framework:** Defined in the roadmap-transcriber skill (`projects/roadmap-refresh/skills/roadmap-transcriber/skills/roadmap-transcriber/SKILL.md`)
 
 ---
 
@@ -200,9 +200,9 @@ If the user needs to pause and resume, the orchestrator should be able to pick u
 - **User selects more than 7 initiatives**: That's fine. The 5–7 guidance is a suggestion, not a hard limit. Some teams have more top priorities.
 - **User selects fewer than 5**: Also fine. Don't push back.
 - **User wants to add an initiative not in the list**: Allow it. They can describe it and it gets added to the selected list.
-- **No tier information in the doc**: That's expected — classify based on the EPDD framework (nature of the work), not doc labels. Every initiative should get a tier.
+- **No tier information in the doc**: That's expected — classify based on the R&D framework (nature of the work), not doc labels. Every initiative should get a tier.
 - **User disagrees with a tier classification**: Respect their override. They know their work better. Adjust and move on.
 - **All initiatives already in the roadmap**: Let the user know and ask if they want to update existing entries or add new ones not in the doc.
-- **User asks how tiers work**: Explain the EPDD framework (see Step 1c).
+- **User asks how tiers work**: Explain the R&D framework (see Step 1c).
 - **User gives critical feedback**: Post it as-is. Don't editorialize or soften. The team needs honest signal.
 - **User gives feedback about a specific step**: Include which step they're referring to in the Slack post so the team has context.
