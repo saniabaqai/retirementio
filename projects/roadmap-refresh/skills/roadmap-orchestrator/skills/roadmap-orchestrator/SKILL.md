@@ -51,8 +51,14 @@ This is the **single entry point** for the 6-month Roadmap Refresh workflow. It 
   > ...
   >
   > ⭐ = **Recommended** (Tier 1 or 2, not already in the roadmap)
-  >
-  > **I'd suggest adding [recommended count] initiatives (#[numbers]).** Want to go with these, or adjust? Just give me the numbers (e.g., `1, 2, 4, 6`)."
+
+- **If the recommended count is 5–7**, present it straightforwardly:
+  > "**I'd suggest adding these [N] initiatives (#[numbers]).** Want to go with these, or adjust? Just give me the numbers (e.g., `1, 2, 4, 6`)."
+
+- **If the recommended count exceeds 7**, acknowledge it and give the user the choice:
+  > "**I'd suggest adding these [N] initiatives (#[numbers]) — all Tier 1 & 2.** That's more than the typical 5–7 guidance for the Central Roadmap. Want to go with all of them, or would you like to narrow it down? Just give me the numbers."
+
+- **If the recommended count is under 5**, present as normal — some teams simply have fewer top priorities this cycle.
 
 - **Tier classification rules:**
   - If the doc explicitly labels tiers → use those.
