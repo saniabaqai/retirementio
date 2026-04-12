@@ -22,21 +22,21 @@ Extract, classify, and validate R&D roadmap initiatives from planning documents,
 
 ## Overview
 
-This skill has five phases:
+This skill runs in four phases, with two user-facing checkpoints before anything is written to Notion:
 
-1. **Ingest** — Read the user's planning source and identify distinct initiatives
-2. **Classify** — Apply Gusto's EPDD launch tier framework (T1–T4) to each initiative
-3. **Detect Changes** — Compare against Central Roadmap to flag timeline/priority changes
-4. **Extract Supporting Sections** — Pull risks, headcount needs, and below-the-line items
-5. **Validate & Confirm** — Present structured output for human review before writing to Notion
-
-The user walks away with validated initiatives in the Central Roadmap, plus supporting context in their team's planning page.
+| Phase | What Happens | User Interaction |
+|---|---|---|
+| **Phase 1: Entry** | Collect source URL(s) if not provided | Ask for source if missing |
+| **Phase 2: Ingest & Classify** | Fetch docs, extract initiatives, apply tiers, detect updates vs. net new, find planning page | Silent |
+| **Checkpoint 0** | Confirm team name and Notion destination | Required before proceeding |
+| **Checkpoint 1** | Review initiatives, tier reasoning, update/new decisions | Loop until confirmed |
+| **Phase 3: Extract Supporting Sections** | Detect changes, risks, headcount, below-the-line | Silent |
+| **Checkpoint 2** | Review and confirm each supporting section in sequence | Loop per section |
+| **Phase 4: Write & Complete** | Write to Central Roadmap and team planning page | One final confirmation |
 
 ---
 
 ## CRITICAL: Source & Scope Constraints
-
-### Only Work From User-Provided Sources
 
 **NEVER:**
 - Proactively search for planning documents from other teams
@@ -48,41 +48,43 @@ The user walks away with validated initiatives in the Central Roadmap, plus supp
 - If a document contains multiple teams, ask which team(s) to focus on
 - If you need more context, ask the user rather than searching
 
-### Target Database
+### Target Databases
 
-All confirmed initiatives write to the **Living Gusto Central Roadmap**:
-
-- **Database URL**: `https://www.notion.so/36580fc0780b4a369a838a7e884e175d`
-- **Data source**: `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`
+| Destination | URL |
+|---|---|
+| Central Roadmap | `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca` |
+| Team Planning Pages | `collection://333ad673-c6c2-8084-ba25-e73581cbbb75` |
 
 ---
 
-## Phase 1: Ingest
+## Phase 1: Entry
 
-### Starting the Conversation
+**If called from the orchestrator:** team name and planning doc URLs are already provided. Skip to Phase 2.
 
-If triggered without a source, ask:
+**If called standalone:** if triggered without a source URL, ask:
 
-> To get started, I need a planning source. You can:
-> 1. **Paste a link** to your planning document (Google Doc, Slides, Sheets, or Notion page)
-> 2. **Describe your initiatives** and I'll help classify them conversationally
->
-> Which would you prefer?
+> To get started, paste a link to your planning document (Google Doc, Slides, Sheets, or Notion page). Or describe your initiatives and I'll help classify them.
 
-### URL-Based Input
+---
 
-**Google Docs**: Use `mcp__gdocsgusto__list_tabs` first, then `mcp__gdocsgusto__fetch_tab` for relevant tabs. Look for tabs named "Plan", "Q3", "Roadmap", "Cycle", etc.
+## Phase 2: Ingest & Classify
 
-**Google Slides**: Use `mcp__gslidesgusto__fetch`. Planning decks often have initiative tables on specific slides.
+Run silently — no user interaction until Checkpoint 0.
 
-**Google Sheets**: Use `mcp__gsheetsgusto__get_metadata` first to list available sheets, then `mcp__gsheetsgusto__fetch` with the relevant sheet name. Spreadsheets are often structured as:
-- **Rows** = individual initiatives
-- **Columns** = attributes (name, priority, owner, timing, status, description)
+### Step 1: Fetch Source Documents
 
-Look for sheets named "Roadmap", "Initiatives", "Plan", "H1", "H2", "Q1", etc. Common column headers to identify:
+**Google Docs:** Use `mcp__gdocsgusto__list_tabs` first, then `mcp__gdocsgusto__fetch_tab` for relevant tabs. Look for tabs named "Plan", "Roadmap", "Cycle", "Q1"–"Q4", "H1", "H2".
+
+**Google Slides:** Use `mcp__gslidesgusto__fetch`. Planning decks often have initiative tables on specific slides.
+
+**Google Sheets:** Use `mcp__gsheetsgusto__get_metadata` first to list available sheets. If the roadmap tab isn't obvious from the names, note which tabs exist — you'll ask the user which to use in Checkpoint 0. Then fetch the relevant tab with `mcp__gsheetsgusto__fetch`.
+
+Common sheet tab names for roadmaps: "Roadmap", "Initiatives", "Plan", "H1", "H2", "Q1"–"Q4".
+
+Common column headers to look for:
 
 | Column Type | Common Headers |
-|-------------|----------------|
+|---|---|
 | Initiative name | "Initiative", "Project", "Name", "Item", "Work Item" |
 | Priority | "Priority", "P0/P1/P2", "Tier", "Rank" |
 | Owner/DRI | "Owner", "DRI", "PM", "Lead" |
@@ -91,604 +93,474 @@ Look for sheets named "Roadmap", "Initiatives", "Plan", "H1", "H2", "Q1", etc. C
 | Size | "Size", "Effort", "T-shirt", "S/M/L" |
 | Description | "Description", "Details", "Scope", "Summary" |
 
-**Notion pages**: Use `mcp__notiongusto__notion-fetch`. If the page contains inline databases (`<database>` tags), these often have structured initiative data.
+**Notion pages:** Use `mcp__notiongusto__notion-fetch`. If the page contains inline databases (`<database>` tags), these often contain structured initiative data.
 
-### What to Extract
+**Multiple documents:** Process each document sequentially. After each, note which initiatives came from which source. Aggregate all initiatives into a single list before proceeding.
+
+### Step 2: Extract Initiatives
 
 Look for:
 - Initiative names and descriptions
-- Priority indicators (P0, P1, P2 or numbered rows)
+- Priority indicators (P0, P1, P2, or numbered rows)
 - Size/complexity indicators (S, M, L, XL)
 - Owner/DRI fields
-- Timing information (dates, quarters, cycles)
+- Timing (dates, quarters, cycles)
 - Status indicators
-- "Line of Confidence" dividers (committed vs. stretch)
-- Existing tier assignments (T1, T2, etc.)
+- "Line of Confidence" dividers — items below the line are **stretch goals**, not deprioritized
+- Existing tier assignments (T1, T2, etc.) — cross-reference with EPDD criteria
 
----
+Mark stretch goals as `[Stretch]` in the output. Include them in Checkpoint 1 but do NOT include them in Section 7 (Below the Line) — they are stretch, not cut.
 
-## Phase 2: Classify (EPDD Tier Framework)
+### Step 3: Infer Team Name
+
+From the source document, look for:
+- Document title (e.g., "Payroll Q1 FY27 Plan")
+- Explicit team name references ("The Payroll team is planning...")
+- Author/owner fields in document metadata
+- Sheet or slide header text
+
+Note the inferred team name — you'll confirm it alongside the Notion destination in Checkpoint 0.
+
+### Step 4: Classify Initiatives (EPDD Tier Framework)
 
 Apply Gusto's official EPDD product launch tier framework to each initiative.
 
-### Tier 1 — Major Product Launch 🏆
+#### Tier 1 — Major Product Launch 🏆
 
 | Attribute | Criteria |
-|-----------|----------|
+|---|---|
 | **What it is** | MVP of a new product offering, or fundamental workflow change to a key product |
 | **Customer experience** | Net-new product or fundamental change to the offering |
 | **Business impact** | Significant positioning impact, category creation, new segment capture |
 | **Dev complexity** | Often involves integrations or new technology |
 | **Roadmap requirement** | Must be on the roadmap |
-| **AI Autonomy** | AI Accelerates — human review at every gate |
 | **Launch mode** | GA Launch required (full compliance, pricing, support training) |
 
-### Tier 2 — Feature Launch 🚀
+#### Tier 2 — Feature Launch 🚀
 
 | Attribute | Criteria |
-|-----------|----------|
+|---|---|
 | **What it is** | New feature to existing product, or sizable enhancement |
 | **Customer experience** | Clearly new or materially enhanced experience |
 | **Business impact** | Solves problems in new/better ways; acquisition/attach potential |
 | **Dev complexity** | Built on existing systems, moderate testing |
 | **Roadmap requirement** | Must be on the roadmap |
-| **AI Autonomy** | AI-First with standard review |
 | **Launch mode** | GA Launch required (optional graduation from Limited) |
 
-### Tier 3 — Feature Enhancement ⚡
+#### Tier 3 — Feature Enhancement ⚡
 
 | Attribute | Criteria |
-|-----------|----------|
+|---|---|
 | **What it is** | Enhancements to existing feature, UX improvements, performance |
 | **Customer experience** | Improves things for existing customers; fills gaps |
 | **Business impact** | Operational efficiency; not a primary acquisition driver |
 | **Dev complexity** | Low complexity, established tech, minimal testing |
-| **Roadmap requirement** | Typically on roadmap with right-sized expectations |
-| **AI Autonomy** | AI-First + Lightweight — adjacent crafts self-serve |
+| **Roadmap requirement** | Typically on roadmap |
 | **Launch mode** | Limited Launch available (5–50 customers, feature-flagged) |
 
-### Tier 4 — Small Improvements ✨
+#### Tier 4 — Small Improvements ✨
 
 | Attribute | Criteria |
-|-----------|----------|
+|---|---|
 | **What it is** | Small UX tweaks, quality fixes, typos, visual polish |
 | **Customer experience** | Polishes existing experiences; fit-and-finish |
 | **Business impact** | Very low risk; quick wins |
 | **Dev complexity** | No meaningful risk, quick turnaround |
-| **Roadmap requirement** | Not required to be on roadmap |
-| **AI Autonomy** | Maximum AI — single engineer/PM end-to-end |
-| **Launch mode** | Limited Launch available, no GA requirement |
+| **Roadmap requirement** | Not required on roadmap |
+| **Launch mode** | No GA requirement |
 
-### Classification Decision Tree
+**Tier 4 items will NOT be written to the Central Roadmap or team planning page.** They will be surfaced in Checkpoint 1 so the user is aware, but the default is to omit them.
 
-1. **Is this a new product or fundamental workflow change?** → Tier 1
-2. **Is this a clearly new feature that could drive acquisition?** → Tier 2
-3. **Is this improving something that exists for current customers?** → Tier 3
-4. **Is this a small polish, fix, or tweak?** → Tier 4
+#### Classification Decision Tree
 
-When between two tiers, consider:
-- Customer blast radius
-- Cross-functional involvement needed
-- Limited Launch vs. GA requirement
-- Technical complexity
+1. Is this a new product or fundamental workflow change? → **Tier 1**
+2. Is this a clearly new feature that could drive acquisition? → **Tier 2**
+3. Is this improving something that exists for current customers? → **Tier 3**
+4. Is this a small polish, fix, or tweak? → **Tier 4**
 
----
+When between two tiers, consider: customer blast radius, cross-functional involvement needed, Limited vs. GA Launch requirement, technical complexity.
 
-## Phase 3: Detect Timeline & Priority Changes
+### Step 5: Apply Data Guardrails
 
-Before extracting supporting sections, compare extracted initiatives against the team's existing entries in the Central Roadmap. This populates **Section 1's change table** in the planning template.
+Apply these to every extracted initiative.
 
-### Step 1: Query Existing Initiatives
+#### Date Normalization
 
-Query `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca` filtered by the team name to get their current initiatives.
+Convert fuzzy timing to the **last day of the referenced period**.
 
-### Step 2: Compare & Detect Changes
-
-**Flag as a significant change if:**
-
-| Change Type | Detection Logic |
-|-------------|----------------|
-| **Timeline slip** | Expected Delivery moved back by 1+ cycle (6+ weeks) |
-| **Timeline pull-in** | Expected Delivery moved up by 1+ cycle |
-| **Deprioritized** | Initiative in Central Roadmap but absent from planning doc, OR explicitly marked as cut/deprioritized |
-| **Scope change** | Significant description changes (reduced scope, expanded scope) |
-| **Status regression** | Status changed from "On Track" → "At Risk" or "Off Track" |
-
-### Step 3: Scan Planning Doc for Explicit Change Mentions
-
-Look for language like:
-- "slipping", "delayed", "pushed to", "moved to"
-- "reprioritized", "deprioritized", "cut", "descoped"
-- "now targeting", "revised timeline"
-- "no longer pursuing", "on hold"
-
-### Step 4: Surface for User Confirmation
-
-```
-[Timeline & Priority Changes Detected]
-
-I found the following changes compared to your current roadmap:
-
-| Initiative Impacted | What Changed | Source |
-|---------------------|--------------|--------|
-| Same-Day Payroll | Delivery slipped Q1 → Q2 | Compared to Central Roadmap |
-| Multi-state Payroll | Deprioritized (not in planning doc) | Inferred from absence |
-| Tax Filing v2 | "Pushed to H2 due to resource constraints" | Explicit mention (slide 7) |
-
-Should I include these in Section 1 of your planning template?
-[ ] Yes, include all
-[ ] Let me edit first
-[ ] Skip this section
-```
-
-### Writing to Notion
-
-Write confirmed changes to the **Section 1 table** in the team's planning page:
-
-| Column | Content |
-|--------|--------|
-| `Initiative Impacted` | Initiative name |
-| `What Changed & Why?` | Change description + reason if stated |
-
----
-
-## Phase 4: Extract Supporting Sections
-
-Beyond initiatives, extract content for template Sections 3–4.
-
-### Section 3 — Risks
-
-**Extract risks from two sources only:**
-
-1. **Capacity risks from dependencies** — If the planning doc mentions depending on another team, flag as a potential capacity risk
-2. **Explicit risk mentions** — Direct statements about risks, concerns, blockers
-
-**Do NOT heavily infer risks.** If risks aren't obvious, it's okay to leave this section sparse.
-
-**Extraction patterns:**
-- "risk", "concern", "worried about", "might not", "could break"
-- "depends on [team]", "blocked by", "waiting on"
-- "capacity", "bandwidth", "resource constrained"
-
-**For each risk, propose:**
-- **Risk:** Description of the risk
-- **Likelihood:** H / M / L (based on language certainty)
-- **Impact:** H / M / L (based on scope of blast radius)
-- **Mitigation:** Extract if stated, otherwise leave blank
-
-**Leave blank:** `Who needs to decide` — user fills this manually
-
-**Surface for confirmation:**
-
-```
-[Risks Detected]
-
-I found the following risks in your planning materials:
-
-| Risk | Likelihood | Impact | Mitigation | Source |
-|------|------------|--------|------------|--------|
-| Dependency on Platform team not yet committed | M | H | — | "need Platform support" (slide 4) |
-| Q1 timeline aggressive given current velocity | M | M | "Could descope feature X" | Explicit mention (page 2) |
-
-Confirm these before I add them to Section 3?
-[ ] Looks good
-[ ] Let me edit
-[ ] Skip — I'll fill manually
-```
-
-**If no obvious risks found:**
-```
-I didn't find obvious risks in your planning materials. You can:
-[ ] Add risks manually in Notion
-[ ] Tell me about any concerns and I'll add them
-```
-
-### Section 3 — Headcount
-
-After extracting risks, ask the user directly:
-
-```
-[Headcount Check]
-
-Two quick questions for Section 3:
-
-1. **Is incremental headcount required to deliver your plan?**
-   Yes / No — if yes, what roles and how many?
-
-2. **Are there any open or critical roles that need to be filled?**
-   If yes, which roles and by when?
-```
-
-**Write to the Headcount table:**
-
-| Question | Response |
-|----------|----------|
-| Is incremental HC required to deliver your plan? | [User's answer: Yes/No + details] |
-| Which open or critical roles need to be filled, and by when? | [User's answer: Role — date] |
-
-**If planning doc explicitly mentions headcount needs**, pre-fill and confirm:
-```
-I noticed your planning doc mentions needing a senior engineer by June.
-
-Incremental HC required? Yes — 1 Senior Engineer
-Critical roles: Senior Engineer — June 2026
-
-Does this look right?
-```
-
-### Section 4 — Below the Line
-
-**Scan for explicit deprioritization language:**
-- "not doing", "won't pursue", "cutting", "cut"
-- "deprioritized", "deprioritizing", "lower priority"
-- "backlog", "parking lot", "ice box"
-- "not this half", "not this quarter", "pushing out"
-- "below the line", "stretch only"
-
-**Do NOT include:**
-- Items that are simply lower priority but still planned
-- Stretch goals that might still happen
-- Items below a "Line of Confidence" (these are stretch, not cut)
-
-**For each item found, extract:**
-- **Item:** Name/description
-- **Why deprioritized:** Reason if stated, otherwise leave blank
-- **Revisit target:** Date/quarter if mentioned in planning materials, otherwise leave blank
-
-**Surface for confirmation:**
-
-```
-[Below the Line Items Detected]
-
-I found items that appear to be explicitly deprioritized:
-
-| Item | Why deprioritized | Revisit target | Source |
-|------|-------------------|----------------|--------|
-| Contractor payments v2 | "Resource constraints" | Q2 FY27 | "pushing to Q2" (slide 8) |
-| Multi-currency support | — | — | "not pursuing this half" (page 3) |
-| Mobile app refresh | "Focusing on web first" | — | "deprioritized" (slide 5) |
-
-Should I flag these as "below the line" items for this planning period?
-[ ] Yes, include all
-[ ] Let me edit first
-[ ] Skip — I'll fill manually
-```
-
-**If no explicit below-the-line items found:**
-```
-I didn't find items explicitly marked as deprioritized or cut.
-
-Is there anything your team is NOT doing this half that you'd like to document?
-[ ] Add items now
-[ ] Skip — I'll fill manually later
-```
-
----
-
-## Data Quality Guardrails
-
-Apply these guardrails to ensure accurate, high-quality data transcription.
-
-### Guardrail 1: Preserve the Product Team's Voice
-
-**For initiative details (name, description, scope):**
-- Use the **exact words and phrasing** from the source document
-- Do NOT paraphrase, summarize, or "clean up" the language
-- Preserve the team's tone, even if informal
-
-**When to infer (marked clearly):**
-
-If the source does NOT explicitly state the following, infer and mark as `[Inferred]`:
-
-| Field | Inference Guidance |
-|-------|-------------------|
-| **Customer Impact** | Who benefits? What problem does this solve? |
-| **Business Impact** | Revenue, retention, efficiency, or strategic value |
-| **Why Prioritized** | Why this over other work? |
-
-**Format:**
-```
-Details: "Launch same-day payroll for all customers" [exact from source]
-
-Customer Impact: [Inferred] Enables employees to access earned wages immediately.
-```
-
-**Never infer:**
-- Initiative names (use exact text)
-- DRI names (leave blank if not stated)
-- Specific dates or commitments
-- Dependencies on other teams
-
-### Guardrail 2: Date Normalization
-
-Convert fuzzy timing to specific dates using the **last day of the referenced period**.
-
-| Source Says | Maps To | Rationale |
-|-------------|---------|----------|
+| Source Says | Maps To | Notes |
+|---|---|---|
 | "May" | 2026-05-31 | Last day of month |
 | "early May" | 2026-05-15 | Mid-month estimate |
-| "Q1" or "Q1 FY27" | 2026-07-31 | Last day of Q1 (May-Jul) |
-| "Q2" or "Q2 FY27" | 2026-10-31 | Last day of Q2 (Aug-Oct) |
-| "Q3" or "Q3 FY27" | 2027-01-31 | Last day of Q3 (Nov-Jan) |
-| "Q4" or "Q4 FY27" | 2027-04-30 | Last day of Q4 (Feb-Apr) |
-| "H1" or "H1 FY27" | 2026-10-31 | Last day of H1 |
-| "H2" or "H2 FY27" | 2027-04-30 | Last day of H2 |
-| "Cycle 1" | 2026-06-12 | Last day of Cycle 1 |
-| "Cycle 2" | 2026-07-31 | Last day of Cycle 2 |
-| "Cycle 3" | 2026-09-11 | Last day of Cycle 3 |
-| "Cycle 4" | 2026-10-30 | Last day of Cycle 4 |
-| "Cycle 5" | 2026-12-11 | Last day of Cycle 5 |
-| "Cycle 6" | 2027-01-29 | Last day of Cycle 6 |
-| "Cycle 7" | 2027-03-12 | Last day of Cycle 7 |
-| "Cycle 8" | 2027-04-30 | Last day of Cycle 8 |
-| No timing given | null | Flag for user input |
+| "late May" | 2026-05-31 | Last day of month |
+| "Q1" / "Q1 FY27" | 2026-07-31 | Last day of Q1 (May–Jul) |
+| "Q2" / "Q2 FY27" | 2026-10-31 | Last day of Q2 (Aug–Oct) |
+| "Q3" / "Q3 FY27" | 2027-01-31 | Last day of Q3 (Nov–Jan) |
+| "Q4" / "Q4 FY27" | 2027-04-30 | Last day of Q4 (Feb–Apr) |
+| "H1" / "H1 FY27" | 2026-10-31 | Last day of H1 |
+| "H2" / "H2 FY27" | 2027-04-30 | Last day of H2 |
+| "Cycle 1" | 2026-06-12 | |
+| "Cycle 2" | 2026-07-31 | |
+| "Cycle 3" | 2026-09-11 | |
+| "Cycle 4" | 2026-10-30 | |
+| "Cycle 5" | 2026-12-11 | |
+| "Cycle 6" | 2027-01-29 | |
+| "Cycle 7" | 2027-03-12 | |
+| "Cycle 8" | 2027-04-30 | |
+| "end of year" | 2027-04-30 | Last day of fiscal year |
+| "summer" | 2026-07-31 | End of Q1 |
+| No timing given | `null` | Flag as gap |
 
-**Always output both:**
+Always preserve the original phrasing alongside the normalized date:
 ```
 Expected Delivery: 2026-07-31
 Timing Notes: "Q1" [as stated in source]
 ```
 
-### Guardrail 3: Team & DRI Validation
+#### Status Inference
 
-Cross-reference against `data/domain-ownership.json` and `data/team-registry.json`.
+| Status | Signals |
+|---|---|
+| **Not Started** | "planned", "will", future tense, no progress mentioned |
+| **In Progress** | "working on", "building", "currently", partial completion mentioned |
+| **At Risk** | "behind", "slipping", "blocker", "concerned", explicit risk callout |
+| **On Track** | "on schedule", "on track", progress milestones met |
+| **Complete** | "launched", "shipped", "done", "released", past tense completion |
 
-**Team name validation:**
-```
-[Team Validation]
-Extracted: "Payroll Delivery"
+If status is unclear, default to **Not Started** and flag as a gap.
 
-This matches a pod name. Did you mean:
-- Team: Payroll (which contains the Payroll Delivery pod)
-- Or attribute to the pod specifically?
-```
+#### Update vs. Net New Detection
 
-**DRI validation:**
-```
-[DRI Validation]
-Extracted: "Chris C."
+For each extracted initiative, query `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca` for existing entries from the same team.
 
-Did you mean:
-- Chris Cosgrove (PM, Payroll) ← likely match
-- Chris Lysiuk (PM, Business Money)
-```
+Match by:
 
-### Guardrail 4: Update vs. Net New Detection
-
-Before creating entries, check if similar initiatives exist in the Central Roadmap.
-
-**Query existing initiatives** from `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`.
-
-**Matching signals:**
 | Signal | Weight |
-|--------|--------|
+|---|---|
 | Exact name match | Definite match |
 | Similar name (>80%) | Likely match |
 | Same team + similar description | Probable match |
 
-**Output:**
-```
-[Existing Initiative Detected]
-Your source mentions: "Same-Day Payroll Launch"
-
-This matches an existing initiative:
-- Name: "Same-Day Payroll"
-- Status: In Progress
-- Last Updated: 2026-03-15
-
-Is this:
-[ ] An UPDATE to the existing initiative
-[ ] A NET NEW initiative
-[ ] A DUPLICATE to skip
-```
-
-**For updates, show diff:**
-```
-| Field | Current | New | Change |
-|-------|---------|-----|--------|
-| Expected Delivery | 2026-06-30 | 2026-07-31 | Slipped 1 month |
-| Details | "Beta customers" | "All customers" | Scope expanded |
-```
-
-### Guardrail 5: Confidence & Source Attribution
-
-**Confidence levels:**
-| Level | Criteria | User Action |
-|-------|----------|-------------|
-| **High** | Exact text, unambiguous | Review only |
-| **Medium** | Inferred or partially stated | Confirm or edit |
-| **Low** | Guessed or conflicting | Must provide input |
-
-**Source attribution format:**
-```
-Initiative: Same-Day Payroll [confidence: high, source: slide 3]
-Tier: T2 [confidence: high, source: matches EPDD criteria]
-Expected Delivery: 2026-07-31 [confidence: medium, source: "Q1" on slide 4]
-DRI: [confidence: low, not found]
-```
-
-### Guardrail 6: Ambiguity Handling
-
-When the source contains conflicting information:
-
-1. **Flag explicitly** — Don't silently pick one
-2. **Show both options** — Let user decide
-3. **Ask a clarifying question**
+For each match, prepare a field diff to surface in Checkpoint 1:
 
 ```
-[Ambiguity Detected]
-Slide 2 says "launch in Q1" but slide 7 says "target June."
+"Same-Day Payroll Launch" → matches existing "Same-Day Payroll"
 
-Please confirm:
-- June 30, 2026? or end of Q1 (July 31, 2026)?
+| Field          | Current        | New              | Change           |
+|----------------|----------------|------------------|------------------|
+| Expected Delivery | 2026-06-30  | 2026-07-31       | Slipped 1 month  |
+| Details        | "Beta customers" | "All customers" | Scope expanded   |
 ```
 
-### Guardrail 7: Status Inference
+Unmatched initiatives are flagged as **NET NEW**.
 
-| Status | Signals |
-|--------|--------|
-| **Not Started** | "planned", "will", "upcoming", future tense |
-| **In Progress** | "working on", "building", "currently" |
-| **At Risk** | "behind", "slipping", "blocker" |
-| **On Track** | "on schedule", "on track" |
-| **Complete** | "launched", "shipped", "done" |
+### Step 6: Find Team Planning Page
 
-```
-Status: In Progress [inferred]
-Reason: Source says "we're currently building" (slide 5)
-```
+Query `collection://333ad673-c6c2-8084-ba25-e73581cbbb75` to list all team planning pages.
+
+Find the page whose title most closely matches the inferred team name. Prepare to present this match for confirmation in Checkpoint 0.
 
 ---
 
-## Phase 5: Validate & Confirm
+## Checkpoint 0: Team & Destination Confirmation
+
+Before presenting any extractions, confirm the team and Notion destination. This prevents writing to the wrong page.
+
+Present exactly:
+
+> I found **[N] initiatives** in your planning doc. Before we review them, let me confirm where to write:
+>
+> **Team:** [Inferred team name]
+> **Planning page:** [[Page title]]([link])
+>
+> I'll write initiatives to the Central Roadmap and supporting sections to the planning page above. Does this look right?
+
+If the user corrects either:
+- Update the team name
+- Re-search `collection://333ad673-c6c2-8084-ba25-e73581cbbb75` with the corrected name
+- Present the new match and confirm again
+
+If no planning page match is found:
+> I couldn't find a planning page for [team name] in the template library. Please share your planning page URL and I'll write to it directly.
+
+**Do not proceed past Checkpoint 0 until both the team name and Notion destination are confirmed.**
+
+If the user provided a Google Sheet with ambiguous tabs, also confirm the correct tab here.
+
+---
+
+## Checkpoint 1: Initiative Review
+
+Present all extracted initiatives for review. Loop until the user confirms.
 
 ### Output Format
 
-Present a structured summary:
-
 ```markdown
-## Extraction Summary
+## [Team Name] — Initiatives Found
 
-**Source:** [URL]
-**Team:** [Team Name] [validated]
-**Planning Period:** [H1 FY27 / H2 FY27]
-
----
-
-### Initiatives ([X] found)
-
-| # | Initiative | Tier | Expected Delivery | DRI | Status | Type | Confidence |
-|---|------------|------|-------------------|-----|--------|------|------------|
-| 1 | [exact name] | T2 🚀 | 2026-07-31 ("Q1") | [Name] | In Progress | UPDATE | High |
-| 2 | [exact name] | T3 ⚡ | 2026-10-31 ("Q2") | TBD | Not Started | NET NEW | Medium |
-
-#### Tier Reasoning
-
-**Initiative 1: [Name]**
-Classified as T2 because: new feature to existing product, could drive acquisition, 
-requires GA launch. [confidence: high]
-
-**Initiative 2: [Name]**  
-Classified as T3 because: enhancement to existing feature, improves current customer 
-experience, eligible for Limited Launch. [confidence: medium — could be T2 if scope expands]
+**Source:** [URL(s)]
+**Planning period:** [H1 FY27 / H2 FY27]
 
 ---
 
-### Section 1: Timeline & Priority Changes
+### Initiatives to write ([N] total)
 
-| Initiative Impacted | What Changed & Why? |
-|---------------------|---------------------|
-| [Name] | [Change description] |
-
----
-
-### Section 3: Risks
-
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| [Risk description] | H/M/L | H/M/L | [If stated] |
-
-**Headcount:**
-| Question | Response |
-|----------|----------|
-| Incremental HC required? | [Yes/No + details] |
-| Critical roles to fill? | [Role — date] |
+| # | Initiative | Tier | Expected Delivery | DRI | Status | Action |
+|---|---|---|---|---|---|---|
+| 1 | [exact name] | T2 🚀 | 2026-07-31 ("Q1") | Chris C. | In Progress | UPDATE |
+| 2 | [exact name] | T3 ⚡ | 2026-10-31 ("Q2") | — | Not Started | NEW |
+| 3 | [exact name] ⭐ [Stretch] | T2 🚀 | 2027-01-31 ("Q3") | [Name] | Not Started | NEW |
 
 ---
 
-### Section 4: Below the Line
+### Tier reasoning
 
-| Item | Why deprioritized | Revisit target |
-|------|-------------------|----------------|
-| [Item name] | [Reason] | [Date if stated] |
+**[Initiative 1]:** T2 because it's a new feature to an existing product that could drive acquisition and requires a GA launch. [confidence: high]
 
----
-
-## Items Requiring Your Input
-
-1. [ ] DRI not found for Initiative 2
-2. [ ] Initiative 3 matches existing — update or new?
-3. [ ] Timing ambiguous for Initiative 4 — confirm Q1 vs June
-4. [ ] Tier uncertain for Initiative 5 — T2 or T3?
+**[Initiative 2]:** T3 because it enhances an existing feature for current customers, fits within existing systems, and is eligible for Limited Launch. [confidence: medium — could be T2 if scope expands]
 
 ---
 
-[Confirm & Write to Central Roadmap] [Edit First] [Re-extract]
+### Update decisions needed
+
+| # | Your initiative | Matches existing | What changed |
+|---|---|---|---|
+| 1 | [Your name] | [Existing entry name] | Delivery slipped 1 month, scope expanded |
+
+For each: is this an **UPDATE** to the existing entry or a **NET NEW** separate initiative?
+
+---
+
+### Tier 4 items — will NOT be written to Notion
+
+- **[Item]** — [reason, e.g., "small UX fix, no GA requirement"]
+- **[Item]** — [reason]
+
+If any of these should be included, say so and I'll reclassify.
+
+---
+
+### Data gaps — non-blocking
+
+These can be filled directly in Notion after writing:
+- Initiative 2: DRI not found in source
+- Initiative 3: Timing not specified
+
+---
+
+Does this look right? Let me know any changes (tiers, DRIs, update/new decisions), or say "looks good" to continue.
 ```
 
-### Confirmation Flow
+**What the user can do in this loop:**
+- Correct tier classifications
+- Add DRIs or timing for gap items
+- Confirm update vs. net new for matched initiatives
+- Reclassify Tier 4 items to include them
+- Remove initiatives that shouldn't be included
+- Say "looks good" or equivalent to proceed
 
-After presenting:
+**Gaps are non-blocking.** If DRI or timing is missing after the user's response, write `null` / blank for those fields and proceed. The user can fill them in Notion.
 
-> Here's what I extracted and how it maps to Gusto's tier framework.
->
-> **Please review:**
-> 1. Do the tier classifications look right?
-> 2. Any initiatives I missed or shouldn't include?
-> 3. For items marked TBD — who should own these?
-> 4. Are the timeline changes, risks, and below-the-line items accurate?
->
-> Once confirmed, I'll write the initiatives to the Central Roadmap and 
-> the supporting sections to your team's planning page.
+**Do not proceed past Checkpoint 1 until update/net-new decisions are resolved for all matched initiatives.** All other gaps are optional.
 
 ---
 
-## Writing to Notion
+## Phase 3: Extract Supporting Sections
 
-Once confirmed, write to the Central Roadmap database and team planning page.
+Run silently after Checkpoint 1 is confirmed — no user interaction until Checkpoint 2.
 
-### Central Roadmap Database Schema Mapping
+### Timeline & Priority Changes
+
+Query `collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca` filtered by team name to get current initiatives. Compare against what was extracted in Phase 2.
+
+Flag as a significant change if:
+
+| Change Type | Detection Logic |
+|---|---|
+| **Timeline slip** | Delivery moved back by 1+ cycle (6+ weeks) |
+| **Timeline pull-in** | Delivery moved up by 1+ cycle |
+| **Deprioritized** | In Central Roadmap but absent from planning doc, or explicitly cut |
+| **Scope change** | Significant description changes |
+| **Status regression** | Status moved to "At Risk" or "Off Track" |
+
+Also scan the planning doc for explicit language: "slipping", "delayed", "pushed to", "reprioritized", "deprioritized", "cut", "descoped", "no longer pursuing", "on hold."
+
+### Section 8 — Risks & Escalations
+
+Extract **explicit mentions only**:
+- "risk", "concern", "worried about", "might not", "could break"
+- "depends on [team]", "blocked by", "waiting on"
+- "capacity", "bandwidth", "resource constrained"
+
+Do NOT heavily infer. If risks aren't obvious in the source, the section will be sparse — that's fine.
+
+For each risk, extract: **Risk** description, **Likelihood** (H/M/L), **Impact** (H/M/L), **Mitigation** (if stated in source, otherwise blank).
+
+### Section 6 — Headcount
+
+Look for: headcount, hiring, roles, backfills, "need a [role]", "additional engineer", contractor or vendor needs.
+
+### Section 7 — Below the Line
+
+Scan for explicit deprioritization language:
+- "not doing", "won't pursue", "cutting", "cut", "deprioritized", "deprioritizing"
+- "backlog", "parking lot", "ice box"
+- "not this half", "not this quarter", "pushing out"
+- "below the line"
+
+**Do NOT include:**
+- Items that are simply lower priority but still planned
+- Stretch goals below a Line of Confidence — those are `[Stretch]` initiatives, not deprioritized items
+
+For each item found: **Item** name, **Why deprioritized** (if stated), **Revisit target** (if mentioned).
+
+---
+
+## Checkpoint 2: Supporting Sections Review
+
+Present each section in sequence. **Loop on each section until the user confirms it before moving to the next.** The user can say "looks good", "skip", "add more", etc.
+
+### Section 1b — Notable Changes to Previous Plan
+
+If changes found:
+
+```
+[Section 1 — Notable Changes to Previous Plan]
+
+Changes I found vs. your current Central Roadmap entries:
+
+| Initiative Impacted | What Changed & Why? | Source |
+|---|---|---|
+| Same-Day Payroll | Delivery slipped Q1 → Q2 | Compared to Central Roadmap |
+| Tax Filing v2 | "Pushed to H2 due to resource constraints" | Explicit mention (slide 7) |
+| Multi-state Payroll | Appears deprioritized — not in planning doc | Inferred from absence |
+
+Anything to add or change? Or does this look right?
+```
+
+If no changes found:
+
+```
+[Section 1 — Notable Changes to Previous Plan]
+
+I didn't find significant changes vs. your current Central Roadmap entries. Is there anything to document here, or should we skip this section?
+```
+
+---
+
+### Section 3 — Making It Real: Risks
+
+If risks found:
+
+```
+[Section 3 — Risks]
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Dependency on Platform team not yet committed | M | H | — |
+| Q1 timeline aggressive given current velocity | M | M | "Could descope feature X" |
+
+Anything to add or change? Or does this look right?
+```
+
+If no risks found:
+
+```
+[Section 3 — Risks]
+
+I didn't find obvious risks in your planning materials. Want to add any here, or skip this section?
+```
+
+---
+
+### Section 3 — Making It Real: Headcount
+
+If headcount info found in doc:
+
+```
+[Section 3 — Headcount]
+
+I found this in your planning doc:
+
+| Question | Response |
+|---|---|
+| Is incremental HC required to deliver your plan? | Yes — 1 Senior Engineer |
+| Which open or critical roles need to be filled, and by when? | Senior Engineer — June 2026 |
+
+Does this look right?
+```
+
+If no headcount info found:
+
+```
+[Section 3 — Headcount]
+
+Two quick questions:
+
+1. Is incremental headcount required to deliver your plan? (Yes / No — if yes, which roles and how many?)
+2. Are there any open or critical roles that need to be filled, and by when?
+
+Or say "skip" to leave this section blank.
+```
+
+---
+
+### Section 4 — Below the Line
+
+If deprioritized items found:
+
+```
+[Section 4 — Below the Line]
+
+Items I found that appear explicitly deprioritized or cut:
+
+| Item | Why deprioritized | Revisit target |
+|---|---|---|
+| Contractor payments v2 | "Resource constraints" | Q2 FY27 |
+| Multi-currency support | — | — |
+
+Anything to add or change? Or does this look right?
+```
+
+If none found:
+
+```
+[Section 4 — Below the Line]
+
+I didn't find items explicitly marked as deprioritized or cut. Is there anything your team is NOT doing this half that you'd like to document, or should we skip this section?
+```
+
+---
+
+## Phase 4: Write & Complete
+
+After all Checkpoint 2 sections are confirmed, present a one-line write confirmation:
+
+> Ready to write **[N] initiatives** to the Central Roadmap and supporting sections to [[Team Name] planning page]([link]). Proceed?
+
+Wait for confirmation, then write.
+
+### Central Roadmap Schema Mapping
 
 | Template Field | Notion Property | Type |
-|----------------|-----------------|------|
+|---|---|---|
 | Initiative name | `Initiative` | title |
 | Driver team | `Driver Teams` | multi_select |
 | DRI | `DRI` | text |
 | Expected start | `Expected Start Mo` | date |
 | Expected delivery | `Expected Delivery Mo` | date |
-| Status | `Status` | select: On Track, At Risk, Off Track |
+| Status | `Status` | select: On Track / At Risk / Off Track |
 | Details | `Details` | text |
 | Partners | `Partners` | text |
 | Timing notes | `Date / Timing Notes` | text |
 | Timing type | `Timing Type` | select |
 | Workstream | `Workstream` | select |
 
-### Team Planning Page Sections
+**Company Priority — do not assign.** This field is set by leadership after all teams submit. Never populate it and never flag it as a gap.
 
-Write supporting sections to the team's planning page (copy of the template):
+**For updates:** use `mcp__notiongusto__notion-update-page` with the existing page URL.
 
-| Section | Table | Columns |
-|---------|-------|--------|
-| Section 1 | Changes table | `Initiative Impacted`, `What Changed & Why?` |
-| Section 3 | Risks table | `Risk`, `Likelihood`, `Impact`, `Mitigation` (leave `Who needs to decide` blank) |
-| Section 3 | Headcount table | Question/Response rows |
-| Section 4 | Below the Line table | `Item`, `Why deprioritized`, `Revisit target` |
-
-### Company Priority — Downstream Decision
-
-**Do NOT assign Company Priority during transcription.** This field is set by leadership downstream during roadmap review, not by the transcriber or product teams.
-
-- Leave `Company Priority` blank when creating entries
-- Never flag it as a "gap to fill" or "item requiring input"
-- EPDD Tier (T1–T4) is for classification only — it does NOT map to Company Priority
-
-*The Company Priority field (#1 Gus, #2 GTM Plumbing, #3 New Capabilities) reflects cross-company prioritization decisions made after all teams have submitted their roadmaps.*
-
-### For Updates
-
-Use `mcp__notiongusto__notion-update-page` with the existing page URL.
-
-Show the user what changed:
-```
-Updated initiative: Same-Day Payroll
-- Expected Delivery: 2026-06-30 → 2026-07-31
-- Details: added scope expansion note
-- Status: unchanged (In Progress)
-```
-
-### For Net New
-
-Use `mcp__notiongusto__notion-create-pages` with:
+**For net new:** use `mcp__notiongusto__notion-create-pages`:
 ```json
 {
   "parent": {
@@ -697,16 +569,53 @@ Use `mcp__notiongusto__notion-create-pages` with:
 }
 ```
 
+### Team Planning Page — Section Mapping
+
+Write confirmed content to the team's planning page using `mcp__notiongusto__notion-update-page`:
+
+| Section | Notion Target | Columns |
+|---|---|---|
+| Section 1b — Notable Changes | "Notable Changes to Previous Plan" table | `Initiative Impacted`, `What Changed & Why?` |
+| Section 3 — Risks | Risks table | `Risk`, `Likelihood`, `Impact`, `Mitigation` (leave `Who needs to decide` blank) |
+| Section 3 — Headcount | Headcount table | Question / Response rows |
+| Section 4 — Below the Line | Below the Line table | `Item`, `Why deprioritized`, `Revisit target` |
+
+### Completion Message
+
+```
+Your plans have been written to Notion.
+
+- Central Roadmap: [N] initiatives ([X] new, [Y] updated) — [link]
+- [Team Name] planning page — [link]
+
+Next: surface cross-team dependencies with /dependency-surfacing
+```
+
 ---
 
-## Reference Data
+## Preserve the Product Team's Voice
 
-| Data | Location | Purpose |
-|------|----------|--------|
-| Team registry | `data/team-registry.json` | Validate team names |
-| Fiscal calendar | `data/fiscal-calendar.json` | Date conversions |
-| Domain ownership | `data/domain-ownership.json` | DRI validation, quartets |
-| Ingestion guardrails | `references/ingestion-guardrails.md` | Detailed guardrail specs |
+For initiative details (name, description, scope):
+- Use **exact words and phrasing** from the source document
+- Do NOT paraphrase, summarize, or "clean up" the language
+- Preserve the team's tone, even if informal
+
+When to infer (always mark clearly as `[Inferred]`):
+
+| Field | Inference Guidance |
+|---|---|
+| **Customer Impact** | Who benefits? What problem does this solve? |
+| **Business Impact** | Revenue, retention, efficiency, or strategic value |
+| **Why Prioritized** | Why this over other work? |
+
+Format:
+```
+Details: "Launch same-day payroll for all customers" [exact from source]
+Customer Impact: [Inferred] Enables employees to access earned wages immediately.
+Business Impact: [Inferred] Differentiator vs. competitors; supports retention in price-sensitive segments.
+```
+
+Never infer: initiative names, DRI names, specific dates or commitments, dependencies on other teams.
 
 ---
 
@@ -714,20 +623,40 @@ Use `mcp__notiongusto__notion-create-pages` with:
 
 **Multi-team documents:** Ask which team(s) to focus on. Don't extract all teams automatically.
 
-**Duplicate initiatives:** Deduplicate toward the most actionable level (usually work items, not themes).
+**Duplicate initiatives in source:** Deduplicate toward the most actionable level (work items, not themes).
 
-**Source already has tiers:** Cross-reference with EPDD criteria. If they diverge, surface it:
-> "The roadmap labels this as Tier 1, but based on EPDD criteria it looks like Tier 2 because [reason]. Worth discussing."
+**Source already has tier labels:** Cross-reference with EPDD criteria. If they diverge:
+> "The roadmap labels this as Tier 1, but based on EPDD criteria it looks more like Tier 2 because [reason]. Worth discussing?"
 
-**Sparse sources:** If detail is light, ask for context rather than guessing.
+**Sparse sources:** Ask for context rather than guessing.
 
-**Items below Line of Confidence:** Include in output, flag as stretch goals, still classify by tier. Do NOT include these in Section 4 (Below the Line) — they are stretch, not deprioritized.
+**No team planning page found:** Tell the user and ask for a direct URL:
+> "I couldn't find a planning page for [team] in the template library. Please share your planning page URL and I'll write to it directly."
 
-**Tier 4 items:** These may not need Central Roadmap entries. Ask:
-> "I found [X] Tier 4 items (small fixes). These typically don't go in the Central Roadmap. Should I include them or skip?"
+**Google Sheets — ambiguous tabs:** Show tab names and ask which contains the roadmap. Do this during Checkpoint 0, not mid-extraction.
 
-**No risks found:** That's okay. Don't force risks where none exist. Offer to skip or let user add manually.
+**Multi-document conflicts:** If two source docs name the same initiative with conflicting details, surface it in Checkpoint 1:
+```
+[Conflict: "Same-Day Payroll" appears in both sources with different delivery dates]
+Doc A: "Q1" → 2026-07-31
+Doc B: "June" → 2026-06-30
+Which is correct?
+```
 
-**No below-the-line items found:** That's okay. Some teams may have clean prioritization. Offer to skip or let user add manually.
+**No risks found:** Don't force any. Offer to skip.
 
-**Google Sheets with multiple tabs:** Use `mcp__gsheetsgusto__get_metadata` to list sheets, then ask the user which sheet contains their roadmap if it's not obvious from the names.
+**No below-the-line items found:** Some teams have clean prioritization. Offer to skip.
+
+**Tier 4 items user wants to include:** Allow it — reclassify to the appropriate tier and add to the initiatives list.
+
+---
+
+## Reference Data
+
+| Data | Location | Purpose |
+|---|---|---|
+| Team registry | `data/team-registry.json` | Validate team names |
+| Fiscal calendar | `data/fiscal-calendar.json` | Date conversions |
+| Domain ownership | `data/domain-ownership.json` | DRI validation |
+| Ingestion guardrails | `references/ingestion-guardrails.md` | Detailed field guardrail specs |
+| Template schema | `references/template-schema.md` | Notion field mapping |
