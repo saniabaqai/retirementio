@@ -9,11 +9,13 @@
 
 ## Overview
 
-This skill is **step 2** in the roadmap refresh workflow. It runs after the **roadmap-transcriber** skill (step 1) has helped a team confirm their initiatives in the Central Roadmap.
+This skill helps a team identify, confirm, and log their cross-team dependencies to the Notion Dependency Tracker. It combines explicit dependencies found in planning artifacts with potential dependencies surfaced using historical patterns, then helps the user refine and submit them.
+
+It can be run two ways:
+- **From the orchestrator** (`/roadmap-refresh`) — as step 2, after initiatives have been transcribed. Team name, planning docs, and initiative URLs are already provided.
+- **Standalone** (`/dependency-surfacing`) — the skill collects the necessary inputs itself before proceeding.
 
 **Note: This skill is optional.** If you'd prefer to add your dependencies directly, you can do so manually in the [Dependency Tracker](https://www.notion.so/336ad673c6c280be86e9ec45e9ebe143). Same goes for initiatives — they can be added directly to the [Central Roadmap](https://www.notion.so/2a6a5c2fc24e4e99b37ddf1fb255d4ca). This skill is here to help surface dependencies you might not have thought of and speed up the logging process, but it's not required.
-
-The skill conversationally guides a team through identifying, confirming, and logging their cross-team dependencies to the Notion Dependency Tracker. It combines explicit dependencies found in planning artifacts with potential dependencies surfaced using historical patterns, then helps the user refine and submit them.
 
 ## Status Lifecycle
 
@@ -29,9 +31,15 @@ This skill is responsible for creating dependencies with the initial **"Not Star
 
 ## Inputs
 
-### From Prior Step (roadmap-transcriber)
+### From Orchestrator (if called from /roadmap-refresh)
+- **Team name**: Already collected in Step 0
 - **Confirmed initiatives**: Notion page references to the Central Roadmap database (`collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`)
 - **Original planning docs**: The source artifacts the user uploaded (Google Docs, Slides, Notion pages)
+
+### Collected at Runtime (if called standalone)
+- **Team name**: Asked during setup
+- **Planning docs**: Asked during setup
+- **Initiative references**: Asked during setup, or looked up from the Central Roadmap
 
 ### Reference Data (loaded automatically)
 - `projects/roadmap-refresh/data/dependency-intelligence.json` — historical patterns, team capacity signals, and decline risk indicators
@@ -42,6 +50,26 @@ This skill is responsible for creating dependencies with the initial **"Not Star
 - **Dependency Tracker**: `collection://336ad673-c6c2-8059-bae6-000bd1b03fa6`
 
 ## Process
+
+### Step 0: Setup (standalone only)
+
+**Skip this step entirely if called from the orchestrator** — team name, planning docs, and initiative URLs are already provided.
+
+If called standalone:
+
+1. **Ask for the team name:**
+   > "Which team are you surfacing dependencies for?"
+   - Validate against `team-registry.json`
+
+2. **Ask for planning docs:**
+   > "Share your planning doc and I'll scan it for dependencies. (Google Doc, Slides, or Notion link)"
+   - Fetch the doc using the appropriate MCP tool
+
+3. **Ask about initiatives:**
+   > "Have you already added your initiatives to the Central Roadmap? If so, share the links. If not, no worries — I'll work from your planning doc."
+   - If they provide initiative URLs, use those
+   - If they haven't added initiatives yet, query the Central Roadmap (`collection://2a6a5c2f-c24e-4e99-b37d-df1fb255d4ca`) for that team's initiatives
+   - If no initiatives are found in the roadmap, work from the planning doc alone — extract initiative names from the doc and use those as the basis for dependency detection
 
 ### Step 1: Scan for Explicit Dependencies
 
@@ -270,3 +298,5 @@ Once the user has confirmed all dependencies and their details:
 - **Duplicate dependencies**: Before creating, check if a similar dependency already exists in the tracker (same initiative + receiving team). If so, flag it: "It looks like there's already a dependency logged for [team] on [initiative]. Want to update that one instead?"
 - **User is unsure about a field**: It's OK to leave optional fields blank. The only required fields are: Dependency / Overview of Ask, Receiving Team, and Related Initiative.
 - **All dependencies target capacity-constrained teams**: If every surfaced dependency is flagged as at-risk, don't overwhelm with warnings. Summarize once: "A few of these target teams that were capacity-constrained last fiscal year. We'd recommend reaching out early to those teams to discuss scope."
+- **Standalone with no planning doc**: If the user doesn't have a planning doc but knows their initiatives, skip the doc scan and go straight to asking about known dependencies + running the intelligence layers against their initiative descriptions.
+- **Standalone with no initiatives in the Central Roadmap**: Work from the planning doc alone. Extract initiative names and descriptions from the doc and use those as the basis for dependency detection. Note that the Related Initiative field will be empty when logging to the tracker.
