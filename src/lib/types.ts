@@ -4,9 +4,8 @@ export interface SurveyResponse {
   survey_month: string;
   nps_score: number;
   nps_category: "promoter" | "passive" | "detractor";
-  whats_working: string | null;
-  needs_improvement: string | null;
-  feature_area: string;
+  manager_feedback: string | null;
+  org_improvement: string | null;
   team_region: string;
   respondent_name: string | null;
   is_anonymous: boolean;
@@ -14,9 +13,8 @@ export interface SurveyResponse {
 
 export interface SurveySubmission {
   nps_score: number;
-  whats_working?: string;
-  needs_improvement?: string;
-  feature_area: string;
+  manager_feedback?: string;
+  org_improvement?: string;
   team_region: string;
   respondent_name?: string;
 }
@@ -30,12 +28,6 @@ export interface MonthlyTrend {
   detractors: number;
 }
 
-export interface FeatureBreakdown {
-  feature_area: string;
-  response_count: number;
-  avg_nps: number;
-}
-
 export interface TeamComparison {
   team_region: string;
   nps_score: number;
@@ -44,13 +36,11 @@ export interface TeamComparison {
 
 export interface DashboardStats {
   monthly_trend: MonthlyTrend[];
-  feature_breakdown: FeatureBreakdown[];
   team_comparison: TeamComparison[];
 }
 
 export interface ResponsesQuery {
   month?: string;
-  feature_area?: string;
   team_region?: string;
   score_min?: number;
   score_max?: number;

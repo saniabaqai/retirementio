@@ -1,23 +1,19 @@
 "use client";
 
-import { FEATURE_AREAS, TEAM_REGIONS } from "@/lib/constants";
+import { TEAM_REGIONS } from "@/lib/constants";
 
 interface FilterBarProps {
   month: string;
-  featureArea: string;
   teamRegion: string;
   onMonthChange: (value: string) => void;
-  onFeatureAreaChange: (value: string) => void;
   onTeamRegionChange: (value: string) => void;
   availableMonths: string[];
 }
 
 export default function FilterBar({
   month,
-  featureArea,
   teamRegion,
   onMonthChange,
-  onFeatureAreaChange,
   onTeamRegionChange,
   availableMonths,
 }: FilterBarProps) {
@@ -32,19 +28,6 @@ export default function FilterBar({
         {availableMonths.map((m) => (
           <option key={m} value={m}>
             {formatMonth(m)}
-          </option>
-        ))}
-      </select>
-
-      <select
-        value={featureArea}
-        onChange={(e) => onFeatureAreaChange(e.target.value)}
-        className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 bg-white"
-      >
-        <option value="">All feature areas</option>
-        {FEATURE_AREAS.map((area) => (
-          <option key={area} value={area}>
-            {area}
           </option>
         ))}
       </select>

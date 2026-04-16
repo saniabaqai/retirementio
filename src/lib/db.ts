@@ -5,7 +5,6 @@ import type {
   SurveySubmission,
   SurveyResponse,
   MonthlyTrend,
-  FeatureBreakdown,
   TeamComparison,
   ResponsesQuery,
   PaginatedResponses,
@@ -26,16 +25,14 @@ export async function initDb(): Promise<void> {
       survey_month TEXT NOT NULL,
       nps_score INTEGER NOT NULL CHECK (nps_score >= 0 AND nps_score <= 10),
       nps_category TEXT NOT NULL,
-      whats_working TEXT,
-      needs_improvement TEXT,
-      feature_area TEXT NOT NULL,
+      manager_feedback TEXT,
+      org_improvement TEXT,
       team_region TEXT NOT NULL,
       respondent_name TEXT,
       is_anonymous BOOLEAN NOT NULL DEFAULT TRUE
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS idx_nps_survey_month ON nps_responses (survey_month)`;
-  await sql`CREATE INDEX IF NOT EXISTS idx_nps_feature_area ON nps_responses (feature_area)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_nps_team_region ON nps_responses (team_region)`;
 }
 
@@ -47,16 +44,15 @@ export async function insertResponse(
   const now = new Date();
 
   await sql`
-    INSERT INTO nps_responses (id, submitted_at, survey_month, nps_score, nps_category, whats_working, needs_improvement, feature_area, team_region, respondent_name, is_anonymous)
+    INSERT INTO nps_responses (id, submitted_at, survey_month, nps_score, nps_category, manager_feedback, org_improvement, team_region, respondent_name, is_anonymous)
     VALUES (
       ${id},
       ${now.toISOString()},
       ${getSurveyMonth(now)},
       ${submission.nps_score},
       ${getNpsCategory(submission.nps_score)},
-      ${submission.whats_working || null},
-      ${submission.needs_improvement || null},
-      ${submission.feature_area},
+      ${submission.manager_feedback || null},
+      ${submission.org_improvement || null},
       ${submission.team_region},
       ${submission.respondent_name || null},
       ${!submission.respondent_name}
@@ -73,40 +69,7 @@ export async function getResponses(
   const limit = query.limit || 20;
   const offset = (page - 1) * limit;
 
-  // Build WHERE conditions
-  const conditions: string[] = [];
-  const values: unknown[] = [];
-  let paramIdx = 1;
-
-  if (query.month) {
-    conditions.push(`survey_month = $${paramIdx++}`);
-    values.push(query.month);
-  }
-  if (query.feature_area) {
-    conditions.push(`feature_area = $${paramIdx++}`);
-    values.push(query.feature_area);
-  }
-  if (query.team_region) {
-    conditions.push(`team_region = $${paramIdx++}`);
-    values.push(query.team_region);
-  }
-  if (query.score_min !== undefined) {
-    conditions.push(`nps_score >= $${paramIdx++}`);
-    values.push(query.score_min);
-  }
-  if (query.score_max !== undefined) {
-    conditions.push(`nps_score <= $${paramIdx++}`);
-    values.push(query.score_max);
-  }
-
-  const where =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-
-  // Use tagged template for simple queries, but for dynamic WHERE we need raw
-  // Neon's sql tagged template doesn't support dynamic WHERE easily,
-  // so we'll use separate queries for filtered vs unfiltered
-
-  if (conditions.length === 0) {
+  if (!query.month && !query.team_region && query.score_min === undefined && query.score_max === undefined) {
     const countResult = await sql`SELECT COUNT(*)::int as total FROM nps_responses`;
     const rows = await sql`SELECT * FROM nps_responses ORDER BY submitted_at DESC LIMIT ${limit} OFFSET ${offset}`;
     return {
@@ -117,12 +80,10 @@ export async function getResponses(
     };
   }
 
-  // For filtered queries, construct with tagged templates using conditionals
   const countResult = await sql`
     SELECT COUNT(*)::int as total FROM nps_responses
     WHERE
       (${query.month || null} IS NULL OR survey_month = ${query.month || null})
-      AND (${query.feature_area || null} IS NULL OR feature_area = ${query.feature_area || null})
       AND (${query.team_region || null} IS NULL OR team_region = ${query.team_region || null})
       AND (${query.score_min ?? null} IS NULL OR nps_score >= ${query.score_min ?? null})
       AND (${query.score_max ?? null} IS NULL OR nps_score <= ${query.score_max ?? null})
@@ -132,7 +93,6 @@ export async function getResponses(
     SELECT * FROM nps_responses
     WHERE
       (${query.month || null} IS NULL OR survey_month = ${query.month || null})
-      AND (${query.feature_area || null} IS NULL OR feature_area = ${query.feature_area || null})
       AND (${query.team_region || null} IS NULL OR team_region = ${query.team_region || null})
       AND (${query.score_min ?? null} IS NULL OR nps_score >= ${query.score_min ?? null})
       AND (${query.score_max ?? null} IS NULL OR nps_score <= ${query.score_max ?? null})
@@ -169,24 +129,6 @@ export async function getMonthlyTrend(
     ORDER BY survey_month ASC
   `;
   return rows as unknown as MonthlyTrend[];
-}
-
-export async function getFeatureBreakdown(): Promise<FeatureBreakdown[]> {
-  const sql = getClient();
-  const rows = await sql`
-    SELECT
-      feature_area,
-      COUNT(*)::int as response_count,
-      ROUND(
-        (COUNT(*) FILTER (WHERE nps_category = 'promoter') - COUNT(*) FILTER (WHERE nps_category = 'detractor'))::numeric
-        / COUNT(*)::numeric * 100
-      )::int as avg_nps
-    FROM nps_responses
-    WHERE submitted_at >= NOW() - INTERVAL '12 months'
-    GROUP BY feature_area
-    ORDER BY response_count DESC
-  `;
-  return rows as unknown as FeatureBreakdown[];
 }
 
 export async function getTeamComparison(): Promise<TeamComparison[]> {

@@ -7,7 +7,6 @@ export async function GET(request: NextRequest) {
 
     const result = await getResponses({
       month: searchParams.get("month") || undefined,
-      feature_area: searchParams.get("feature_area") || undefined,
       team_region: searchParams.get("team_region") || undefined,
       score_min: searchParams.has("score_min")
         ? Number(searchParams.get("score_min"))

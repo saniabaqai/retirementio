@@ -3,21 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import NpsScoreSelector from "./NpsScoreSelector";
-import FeatureAreaDropdown from "./FeatureAreaDropdown";
 import TeamRegionDropdown from "./TeamRegionDropdown";
 
 export default function SurveyForm() {
   const router = useRouter();
   const [npsScore, setNpsScore] = useState<number | null>(null);
-  const [featureArea, setFeatureArea] = useState("");
   const [teamRegion, setTeamRegion] = useState("");
-  const [whatsWorking, setWhatsWorking] = useState("");
-  const [needsImprovement, setNeedsImprovement] = useState("");
+  const [managerFeedback, setManagerFeedback] = useState("");
+  const [orgImprovement, setOrgImprovement] = useState("");
   const [respondentName, setRespondentName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const canSubmit = npsScore !== null && featureArea && teamRegion && !submitting;
+  const canSubmit = npsScore !== null && teamRegion && !submitting;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,10 +30,9 @@ export default function SurveyForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nps_score: npsScore,
-          feature_area: featureArea,
           team_region: teamRegion,
-          whats_working: whatsWorking || undefined,
-          needs_improvement: needsImprovement || undefined,
+          manager_feedback: managerFeedback || undefined,
+          org_improvement: orgImprovement || undefined,
           respondent_name: respondentName || undefined,
         }),
       });
@@ -56,43 +53,40 @@ export default function SurveyForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <NpsScoreSelector value={npsScore} onChange={setNpsScore} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FeatureAreaDropdown value={featureArea} onChange={setFeatureArea} />
-        <TeamRegionDropdown value={teamRegion} onChange={setTeamRegion} />
-      </div>
+      <TeamRegionDropdown value={teamRegion} onChange={setTeamRegion} />
 
       <div>
         <label
-          htmlFor="whats-working"
+          htmlFor="manager-feedback"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          What&apos;s working well?
+          How is your manager supporting you? Any feedback for them?
         </label>
         <textarea
-          id="whats-working"
-          value={whatsWorking}
-          onChange={(e) => setWhatsWorking(e.target.value)}
+          id="manager-feedback"
+          value={managerFeedback}
+          onChange={(e) => setManagerFeedback(e.target.value)}
           maxLength={2000}
-          rows={3}
-          placeholder="What do you like about the Retirement App?"
+          rows={4}
+          placeholder="Share what your manager is doing well, how they could better support you, communication, coaching, etc."
           className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         />
       </div>
 
       <div>
         <label
-          htmlFor="needs-improvement"
+          htmlFor="org-improvement"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          What needs improvement?
+          What could the Retirement Org improve?
         </label>
         <textarea
-          id="needs-improvement"
-          value={needsImprovement}
-          onChange={(e) => setNeedsImprovement(e.target.value)}
+          id="org-improvement"
+          value={orgImprovement}
+          onChange={(e) => setOrgImprovement(e.target.value)}
           maxLength={2000}
           rows={3}
-          placeholder="What would make the Retirement App better?"
+          placeholder="Processes, tools, culture, resources, anything that would make the org better."
           className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         />
       </div>

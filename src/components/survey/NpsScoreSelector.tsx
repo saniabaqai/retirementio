@@ -26,7 +26,7 @@ export default function NpsScoreSelector({
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-2">
-        How likely are you to recommend the Retirement App to a colleague?{" "}
+        Overall, how supported do you feel by your manager?{" "}
         <span className="text-red-500">*</span>
       </label>
       <div className="flex gap-1.5 sm:gap-2">

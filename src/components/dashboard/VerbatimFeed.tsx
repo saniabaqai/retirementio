@@ -5,7 +5,6 @@ import type { SurveyResponse, PaginatedResponses } from "@/lib/types";
 
 interface VerbatimFeedProps {
   month: string;
-  featureArea: string;
   teamRegion: string;
 }
 
@@ -24,7 +23,6 @@ function getNpsBadgeColor(category: string): string {
 
 export default function VerbatimFeed({
   month,
-  featureArea,
   teamRegion,
 }: VerbatimFeedProps) {
   const [responses, setResponses] = useState<SurveyResponse[]>([]);
@@ -37,7 +35,6 @@ export default function VerbatimFeed({
     setLoading(true);
     const params = new URLSearchParams();
     if (month) params.set("month", month);
-    if (featureArea) params.set("feature_area", featureArea);
     if (teamRegion) params.set("team_region", teamRegion);
     params.set("page", String(page));
     params.set("limit", String(limit));
@@ -52,7 +49,7 @@ export default function VerbatimFeed({
     } finally {
       setLoading(false);
     }
-  }, [month, featureArea, teamRegion, page]);
+  }, [month, teamRegion, page]);
 
   useEffect(() => {
     fetchResponses();
@@ -60,7 +57,7 @@ export default function VerbatimFeed({
 
   useEffect(() => {
     setPage(1);
-  }, [month, featureArea, teamRegion]);
+  }, [month, teamRegion]);
 
   const totalPages = Math.ceil(total / limit);
 
@@ -94,10 +91,6 @@ export default function VerbatimFeed({
                     {r.nps_score}/10
                   </span>
                   <span className="text-xs text-gray-400">
-                    {r.feature_area}
-                  </span>
-                  <span className="text-xs text-gray-300">|</span>
-                  <span className="text-xs text-gray-400">
                     {r.team_region}
                   </span>
                   {!r.is_anonymous && r.respondent_name && (
@@ -112,17 +105,17 @@ export default function VerbatimFeed({
                     {new Date(r.submitted_at).toLocaleDateString()}
                   </span>
                 </div>
-                {r.whats_working && (
-                  <p className="text-sm text-gray-700 mb-1">
-                    <span className="font-medium text-green-600">+</span>{" "}
-                    {r.whats_working}
-                  </p>
+                {r.manager_feedback && (
+                  <div className="mb-2">
+                    <p className="text-xs font-medium text-gray-500 mb-0.5">Manager Feedback</p>
+                    <p className="text-sm text-gray-700">{r.manager_feedback}</p>
+                  </div>
                 )}
-                {r.needs_improvement && (
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium text-red-500">-</span>{" "}
-                    {r.needs_improvement}
-                  </p>
+                {r.org_improvement && (
+                  <div>
+                    <p className="text-xs font-medium text-gray-500 mb-0.5">Org Improvement</p>
+                    <p className="text-sm text-gray-700">{r.org_improvement}</p>
+                  </div>
                 )}
               </div>
             ))}
