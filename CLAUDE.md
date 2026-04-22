@@ -15,6 +15,7 @@ Claude Code skills and governance for the I/O team at Gusto.
 - `/token-optimizer` — Audit for token efficiency and cost savings
 - `/quick-connect` — Schedule meetings via calendar + Slack
 - `/switchboard-hosting` — Deploy apps on Switchboard
+- `/figma-export` — Export all files in a Figma project folder to PDFs on the Desktop
 
 ## Data Storage
 
